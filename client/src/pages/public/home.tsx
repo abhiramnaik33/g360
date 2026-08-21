@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { LogIn, MapPin, Search, Star, Tent } from "lucide-react";
 import { Logo } from "@/components/brand";
+import { PublicFooter } from "@/components/public/footer";
 import { PageLoading } from "@/components/page-state";
 import { useApi, useTitle } from "@/lib/hooks";
 import { query as toQuery } from "@/lib/api";
@@ -340,31 +341,7 @@ export default function HomePage() {
       </main>
 
       {/* ================= FOOTER ================= */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-6 text-center text-[11px] leading-relaxed text-slate-500">
-          Government of Karnataka · District Administration
-          <br />
-          Hero photograph:{" "}
-          <a
-            href="https://commons.wikimedia.org/wiki/File:Ganesha_Idol_during_Festival_in_Maharashtra.jpg"
-            target="_blank"
-            rel="noreferrer"
-            className="underline"
-          >
-            “Ganesha Idol during Festival in Maharashtra”
-          </a>{" "}
-          by DNW.. Photos, licensed{" "}
-          <a
-            href="https://creativecommons.org/licenses/by-sa/4.0"
-            target="_blank"
-            rel="noreferrer"
-            className="underline"
-          >
-            CC BY-SA 4.0
-          </a>
-          .
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

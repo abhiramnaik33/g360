@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "@/components/brand";
+import { PublicFooter } from "@/components/public/footer";
 import { cn } from "@/lib/utils";
 
 /**
@@ -63,11 +64,7 @@ export function PublicShell({
         {children}
       </main>
 
-      <footer className="mx-auto max-w-2xl px-4 pb-8 pt-2 text-center text-[11px] text-slate-500">
-        Government of Karnataka · Shivamogga District Administration
-        <br />
-        Your report is recorded and tracked. No app installation required.
-      </footer>
+      <PublicFooter />
     </div>
   );
 }

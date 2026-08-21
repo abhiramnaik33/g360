@@ -1,4 +1,5 @@
 import { Router } from "express";
+import assistant from "./assistant.js";
 import auth from "./auth.js";
 import publicRoutes from "./public.js";
 import command from "./command.js";
@@ -26,6 +27,7 @@ router.get("/health", (_req, res) => {
 });
 
 router.use("/auth", auth);
+router.use("/assistant", assistant);
 router.use("/public", publicRoutes);
 router.use("/command", command);
 router.use("/pandals", pandals);
