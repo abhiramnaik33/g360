@@ -49,6 +49,16 @@ export function Wordmark({
           </div>
         ) : null}
       </div>
+
+      {/* Issuing authority. The crest is cut out on transparency so it reads
+          on the dark command surface as well as the light citizen header. */}
+      <img
+        src="/images/karnataka-state-police.png"
+        alt="Karnataka State Police"
+        width={161}
+        height={160}
+        className="h-8 w-auto shrink-0 border-l border-cmd-border pl-2.5"
+      />
     </div>
   );
 }

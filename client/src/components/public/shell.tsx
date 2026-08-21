@@ -30,6 +30,18 @@ export function PublicShell({
               {title ?? "Citizen Services"}
             </div>
           </div>
+
+          {/* Issuing authority, beside the portal wordmark. */}
+          <span className="flex shrink-0 items-center border-l border-slate-200 pl-2.5">
+            <img
+              src="/images/karnataka-state-police.png"
+              alt="Karnataka State Police"
+              width={161}
+              height={160}
+              className="h-8 w-auto"
+            />
+          </span>
+
           <a
             href="tel:112"
             className="ml-auto rounded-md bg-red-600 px-3 py-1.5 text-xs font-bold text-white"

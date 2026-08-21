@@ -42,6 +42,17 @@ export default async function HomePage(props: PageProps<"/">) {
             </div>
           </div>
 
+          {/* Issuing authority, beside the portal wordmark. */}
+          <span className="flex shrink-0 items-center border-l border-slate-200 pl-3">
+            <Image
+              src="/images/karnataka-state-police.png"
+              alt="Karnataka State Police"
+              width={161}
+              height={160}
+              className="h-10 w-auto"
+            />
+          </span>
+
           <nav className="ml-auto flex items-center gap-2">
             <Link
               href="/host"
