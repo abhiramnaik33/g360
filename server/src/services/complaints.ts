@@ -5,13 +5,17 @@ import type { SessionUser } from "../lib/auth.js";
 import { notify, recordAudit } from "./audit.js";
 import { nextComplaintCode } from "./codes.js";
 import { recomputePandalRisk } from "./risk.js";
+import { classifyComplaint } from "./ai.js";
+import { findDuplicate } from "./duplicates.js";
 import {
   AUDIT_ACTIONS,
   CATEGORY_DEFAULT_PRIORITY,
+  COMPLAINT_CATEGORIES,
   COMPLAINT_STATUS,
   DEFAULT_SLA_MINUTES,
   ESCALATION_LADDER,
   OPEN_COMPLAINT_STATUSES,
+  PRIORITIES,
   ROLES,
   type ComplaintCategory,
   type Priority,
@@ -51,6 +55,17 @@ export async function createComplaint(
     longitude?: number | null;
     address?: string | null;
     evidence?: Array<{ filePath: string; fileName: string; mimeType: string; caption?: string | null }>;
+    missingPerson?: {
+      name?: string | null;
+      age?: number | null;
+      gender?: string | null;
+      clothing?: string | null;
+      lastSeenPlace?: string | null;
+      lastSeenAt?: string | null;
+      identifyingMarks?: string | null;
+      contactName?: string | null;
+      contactPhone?: string | null;
+    } | null;
   },
   actor?: SessionUser | null,
 ) {
@@ -67,6 +82,18 @@ export async function createComplaint(
   const priority = input.priority ?? CATEGORY_DEFAULT_PRIORITY[input.category];
   const slaMinutes = await slaMinutesFor(priority);
   const now = new Date();
+
+  // A database lookup, so it runs inline: ten reports of one fire arrive
+  // exactly when the system is busiest and least able to wait on anything.
+  const duplicate = pandal
+    ? await findDuplicate({
+        pandalId: String(pandal._id),
+        category: input.category,
+        description: input.description,
+        latitude: input.latitude,
+        longitude: input.longitude,
+      })
+    : null;
 
   const complaint = await Complaint.create({
     complaintCode: await nextComplaintCode(now.getFullYear()),
@@ -86,6 +113,19 @@ export async function createComplaint(
     slaMinutes,
     slaDueAt: new Date(now.getTime() + slaMinutes * 60_000),
     trackingToken: randomBytes(12).toString("hex"),
+    duplicateOf: duplicate?.complaintId,
+    duplicateScore: duplicate?.score,
+    duplicateReason: duplicate?.reason,
+    missingPerson:
+      input.category === COMPLAINT_CATEGORIES.MISSING_PERSON && input.missingPerson
+        ? {
+            ...input.missingPerson,
+            age: input.missingPerson.age ?? undefined,
+            lastSeenAt: input.missingPerson.lastSeenAt
+              ? new Date(input.missingPerson.lastSeenAt)
+              : undefined,
+          }
+        : undefined,
     evidence: (input.evidence ?? []).map((f) => ({
       ...f,
       source: actor ? "OFFICER" : "CITIZEN",
@@ -119,6 +159,47 @@ export async function createComplaint(
   });
 
   if (pandal) await recomputePandalRisk(String(pandal._id), "COMPLAINT_CREATED");
+
+  // Classification is deliberately not awaited. It calls an external model, and
+  // a citizen standing in a street must get their complaint code back at once;
+  // the suggestion is advisory and can land a moment later. Failure is logged
+  // inside the service and leaves the complaint exactly as the citizen filed it.
+  void classifyComplaint(input.description, {
+    pandalName: pandal?.name,
+    citizenCategory: input.category,
+  })
+    .then(async (suggestion) => {
+      if (!suggestion) return;
+      await Complaint.findByIdAndUpdate(complaint._id, {
+        aiSuggestedCategory: suggestion.category,
+        aiSuggestedPriority: suggestion.priority,
+        aiConfidence: suggestion.confidence,
+        aiRationale: suggestion.rationale,
+      });
+
+      // The citizen's own choice stands. An officer is told only when the
+      // model reads the situation as more urgent than it was filed, because
+      // that is the case where waiting for a human to notice costs something.
+      if (
+        suggestion.priority === PRIORITIES.EMERGENCY &&
+        priority !== PRIORITIES.EMERGENCY &&
+        suggestion.confidence >= 0.7
+      ) {
+        await notify({
+          title: `Possible emergency — ${complaint.complaintCode}`,
+          body: `Filed as ${priority}, but the text reads as an emergency: ${suggestion.rationale}`,
+          type: "CRITICAL",
+          targetRole: ROLES.POLICE_OFFICER,
+          entityType: "Complaint",
+          entityId: String(complaint._id),
+          complaintId: String(complaint._id),
+          pandalId: pandal ? String(pandal._id) : null,
+        });
+      }
+    })
+    .catch((cause) => {
+      console.error("[complaints] classification failed:", cause);
+    });
 
   return complaint;
 }

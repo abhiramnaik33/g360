@@ -21,6 +21,7 @@ import {
   PANDAL_STATUS,
   ROLES,
   cityByName,
+  crowdCategoryFor,
 } from "../lib/constants.js";
 
 /**
@@ -137,6 +138,7 @@ export async function registerHost(input: HostRegistrationInput) {
     festivalStartDate: new Date(input.festivalStartDate),
     festivalEndDate: new Date(input.festivalEndDate),
     expectedDailyFootfall: input.expectedDailyFootfall,
+    crowdCategory: crowdCategoryFor(input.expectedDailyFootfall),
     peakHoursStart: input.peakHoursStart,
     peakHoursEnd: input.peakHoursEnd,
     soundSystemUsed: input.soundSystemUsed,

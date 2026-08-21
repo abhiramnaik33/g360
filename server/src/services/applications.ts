@@ -20,6 +20,7 @@ import {
   DEPARTMENT_ORDER,
   PANDAL_STATUS,
   ROLES,
+  crowdCategoryFor,
 } from "../lib/constants.js";
 
 /**
@@ -175,6 +176,7 @@ export async function submitApplication(
     festivalStartDate: new Date(payload.festival.festivalStartDate),
     festivalEndDate: new Date(payload.festival.festivalEndDate),
     expectedDailyFootfall: payload.festival.expectedDailyFootfall,
+    crowdCategory: crowdCategoryFor(payload.festival.expectedDailyFootfall),
     peakHoursStart: payload.festival.peakHoursStart,
     peakHoursEnd: payload.festival.peakHoursEnd,
     soundSystemUsed: payload.festival.soundSystemUsed,

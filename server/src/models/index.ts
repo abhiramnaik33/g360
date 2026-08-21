@@ -132,6 +132,9 @@ const pandalSchema = new Schema(
     permissionValidTo: Date,
 
     expectedDailyFootfall: { type: Number, default: 0 },
+    // Derived from expectedDailyFootfall on write; stored so the command centre
+    // can filter and count by band without recomputing across the district.
+    crowdCategory: { type: String, default: "SMALL", index: true },
     peakHoursStart: String,
     peakHoursEnd: String,
     soundSystemUsed: { type: Boolean, default: false },
@@ -323,6 +326,30 @@ const actionSchema = new Schema(
   { _id: true },
 );
 
+/**
+ * Missing-person details, section 13.
+ *
+ * The framework is explicit that this is restricted information: it is routed
+ * to authorised personnel and minimised in public disclosure. Nothing here is
+ * returned by the citizen-facing tracking endpoint.
+ */
+const missingPersonSchema = new Schema(
+  {
+    name: String,
+    age: Number,
+    gender: String,
+    clothing: String,
+    lastSeenAt: Date,
+    lastSeenPlace: String,
+    identifyingMarks: String,
+    contactName: String,
+    contactPhone: String,
+    photoPath: String,
+    foundAt: Date,
+  },
+  { _id: false },
+);
+
 const complaintSchema = new Schema(
   {
     complaintCode: { type: String, required: true, unique: true, index: true },
@@ -359,10 +386,24 @@ const complaintSchema = new Schema(
 
     trackingToken: { type: String, required: true, unique: true, index: true },
 
-    // Reserved for the phase-2 AI classifier; nothing writes these yet.
+    // Written by the phase-2 classifier. Advisory only: the citizen's own
+    // category is never overwritten, so both are kept side by side and an
+    // officer decides which is right.
     aiSuggestedCategory: String,
+    aiSuggestedPriority: String,
     aiConfidence: Number,
+    aiRationale: String,
+
+    // A suspected duplicate still gets its own record and tracking token; the
+    // link only lets the control room see one incident instead of ten.
     duplicateOf: ref("Complaint"),
+    duplicateScore: Number,
+    duplicateReason: String,
+
+    // Section 13. Held on the complaint rather than a separate collection so
+    // it inherits the same SLA, assignment and audit trail as any other
+    // emergency, and so it disappears with the complaint on retention.
+    missingPerson: missingPersonSchema,
 
     assignments: [assignmentSchema],
     actions: [actionSchema],

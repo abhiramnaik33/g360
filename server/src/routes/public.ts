@@ -57,7 +57,9 @@ router.post(
       ? [
           {
             ...(await saveDataUrl(body.photo.dataUrl, "complaints")),
-            caption: "Photograph submitted by the citizen",
+            caption: body.photo.dataUrl.startsWith("data:video/")
+              ? "Video submitted by the citizen"
+              : "Photograph submitted by the citizen",
           },
         ]
       : [];
@@ -73,6 +75,7 @@ router.post(
       latitude: body.latitude ?? null,
       longitude: body.longitude ?? null,
       evidence,
+      missingPerson: body.missingPerson ?? null,
     });
 
     res.status(201).json({

@@ -243,6 +243,53 @@ export const PRIORITIES = {
 
 export type Priority = (typeof PRIORITIES)[keyof typeof PRIORITIES];
 
+
+// ---------------------------------------------------------------------------
+// CROWD SCALE
+// ---------------------------------------------------------------------------
+
+/**
+ * Section 12 of the framework plans deployment by crowd band rather than by
+ * raw headcount, because "about eight thousand people" and "a Mega pandal"
+ * call for different conversations with the same officer.
+ */
+export const CROWD_CATEGORIES = {
+  SMALL: "SMALL",
+  MEDIUM: "MEDIUM",
+  LARGE: "LARGE",
+  MEGA: "MEGA",
+} as const;
+
+export type CrowdCategory = (typeof CROWD_CATEGORIES)[keyof typeof CROWD_CATEGORIES];
+
+export const CROWD_CATEGORY_LABELS: Record<CrowdCategory, string> = {
+  SMALL: "Small",
+  MEDIUM: "Medium",
+  LARGE: "Large",
+  MEGA: "Mega",
+};
+
+/** Lower bound of expected daily footfall for each band. */
+export const CROWD_CATEGORY_THRESHOLDS: Array<{ category: CrowdCategory; from: number }> = [
+  { category: "MEGA", from: 25000 },
+  { category: "LARGE", from: 10000 },
+  { category: "MEDIUM", from: 2500 },
+  { category: "SMALL", from: 0 },
+];
+
+export function crowdCategoryFor(expectedDailyFootfall: number): CrowdCategory {
+  const band = CROWD_CATEGORY_THRESHOLDS.find((b) => expectedDailyFootfall >= b.from);
+  return band?.category ?? "SMALL";
+}
+
+/** Deployment guidance shown beside the band in the console. */
+export const CROWD_CATEGORY_GUIDANCE: Record<CrowdCategory, string> = {
+  SMALL: "Beat patrol coverage; no dedicated posting required.",
+  MEDIUM: "Dedicated beat officer during peak hours.",
+  LARGE: "Posted deployment, marked parking and a queue plan.",
+  MEGA: "Standing deployment, traffic diversion and an emergency corridor.",
+};
+
 export const DEFAULT_SLA_MINUTES: Record<Priority, number> = {
   EMERGENCY: 5,
   HIGH: 15,

@@ -141,8 +141,37 @@ export const citizenReportSchema = z.object({
   longitude: z.number().min(-180).max(180).nullable().optional(),
   photo: z
     .object({
-      dataUrl: z.string().startsWith("data:image/", "Only image files are accepted"),
+      dataUrl: z
+        .string()
+        .refine(
+          (value) => value.startsWith("data:image/") || value.startsWith("data:video/"),
+          "Attach an image or a short video",
+        ),
       fileName: z.string().max(200),
+    })
+    .nullable()
+    .optional(),
+
+  // Section 13. Only read when the category is MISSING_PERSON; the report form
+  // asks for these instead of a free-text description alone, because a
+  // description written in a panic tends to omit exactly what a searching
+  // officer needs first.
+  missingPerson: z
+    .object({
+      name: z.string().trim().max(120).optional().or(z.literal("")),
+      age: z.number().int().min(0).max(120).nullable().optional(),
+      gender: z.string().trim().max(20).optional().or(z.literal("")),
+      clothing: z.string().trim().max(300).optional().or(z.literal("")),
+      lastSeenPlace: z.string().trim().max(200).optional().or(z.literal("")),
+      lastSeenAt: z.string().trim().max(40).optional().or(z.literal("")),
+      identifyingMarks: z.string().trim().max(300).optional().or(z.literal("")),
+      contactName: z.string().trim().max(120).optional().or(z.literal("")),
+      contactPhone: z
+        .string()
+        .trim()
+        .regex(/^[+]?[0-9\s-]{6,15}$/, "Enter a valid phone number")
+        .optional()
+        .or(z.literal("")),
     })
     .nullable()
     .optional(),

@@ -39,6 +39,26 @@ const CATEGORIES: Array<{
   { key: "OTHER", icon: AlertOctagon, tone: "border-slate-300 bg-white text-slate-800", hint: "Anything else" },
 ];
 
+const FIELD =
+  "w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-amber-500 focus:outline-none";
+
+function Field({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className={className}>
+      <span className="block text-[11px] font-semibold text-slate-700">{label}</span>
+      <span className="mt-1 block">{children}</span>
+    </label>
+  );
+}
+
 type Submitted = {
   complaintCode: string;
   trackingToken: string;
@@ -59,6 +79,17 @@ export function ReportForm({
   const [phone, setPhone] = useState("");
   const [anonymous, setAnonymous] = useState(true);
   const [photo, setPhoto] = useState<{ dataUrl: string; fileName: string } | null>(null);
+  const [missing, setMissing] = useState({
+    name: "",
+    age: "",
+    gender: "",
+    clothing: "",
+    lastSeenPlace: "",
+    lastSeenAt: "",
+    identifyingMarks: "",
+    contactName: "",
+    contactPhone: "",
+  });
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -94,15 +125,25 @@ export function ReportForm({
   function pickPhoto(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Photo must be 5 MB or smaller.");
+
+    // Video runs larger than a photo by its nature, so the two carry different
+    // ceilings. These mirror the server's, to fail here rather than after an
+    // upload the citizen waited through.
+    const isVideo = file.type.startsWith("video/");
+    const limitMb = isVideo ? 20 : 5;
+    if (file.size > limitMb * 1024 * 1024) {
+      setError(`${isVideo ? "Video" : "Photo"} must be ${limitMb} MB or smaller.`);
       return;
     }
+
+    setError(null);
     const reader = new FileReader();
     reader.onload = () =>
       setPhoto({ dataUrl: String(reader.result), fileName: file.name });
     reader.readAsDataURL(file);
   }
+
+  const attachmentIsVideo = photo?.dataUrl.startsWith("data:video/") ?? false;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -123,6 +164,13 @@ export function ReportForm({
         latitude: coords?.lat ?? null,
         longitude: coords?.lng ?? null,
         photo,
+        missingPerson:
+          category === "MISSING_PERSON"
+            ? {
+                ...missing,
+                age: missing.age.trim() ? Number(missing.age) : null,
+              }
+            : null,
       });
     setPending(false);
 
@@ -243,40 +291,169 @@ export function ReportForm({
         </div>
       </PublicCard>
 
+      {/* A description written in a panic tends to omit exactly what a
+          searching officer needs first, so for a missing person the form asks
+          rather than hopes. Section 13 also restricts this information, so
+          none of it is returned by the public tracking endpoint. */}
+      {category === "MISSING_PERSON" ? (
+        <PublicCard className="border-red-300 bg-red-50">
+          <h2 className="text-sm font-semibold text-red-900">
+            Details of the missing person
+          </h2>
+          <p className="mt-1 text-xs text-red-800">
+            If they are a child, or in danger, call 112 now. These details go
+            straight to the officers searching and are not shown publicly.
+          </p>
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Field label="Name" className="col-span-2">
+              <input
+                value={missing.name}
+                onChange={(e) => setMissing({ ...missing, name: e.target.value })}
+                className={FIELD}
+                placeholder="Full name if known"
+              />
+            </Field>
+
+            <Field label="Age">
+              <input
+                value={missing.age}
+                onChange={(e) => setMissing({ ...missing, age: e.target.value })}
+                inputMode="numeric"
+                className={FIELD}
+                placeholder="Years"
+              />
+            </Field>
+
+            <Field label="Gender">
+              <select
+                value={missing.gender}
+                onChange={(e) => setMissing({ ...missing, gender: e.target.value })}
+                className={FIELD}
+              >
+                <option value="">Not stated</option>
+                <option value="FEMALE">Female</option>
+                <option value="MALE">Male</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </Field>
+
+            <Field label="What are they wearing?" className="col-span-2">
+              <input
+                value={missing.clothing}
+                onChange={(e) => setMissing({ ...missing, clothing: e.target.value })}
+                className={FIELD}
+                placeholder="Colour and type of clothes, footwear"
+              />
+            </Field>
+
+            <Field label="Last seen where?" className="col-span-2">
+              <input
+                value={missing.lastSeenPlace}
+                onChange={(e) =>
+                  setMissing({ ...missing, lastSeenPlace: e.target.value })
+                }
+                className={FIELD}
+                placeholder="Near the stage, by the east gate"
+              />
+            </Field>
+
+            <Field label="Last seen when?" className="col-span-2">
+              <input
+                type="datetime-local"
+                value={missing.lastSeenAt}
+                onChange={(e) => setMissing({ ...missing, lastSeenAt: e.target.value })}
+                className={FIELD}
+              />
+            </Field>
+
+            <Field label="Anything that helps identify them" className="col-span-2">
+              <input
+                value={missing.identifyingMarks}
+                onChange={(e) =>
+                  setMissing({ ...missing, identifyingMarks: e.target.value })
+                }
+                className={FIELD}
+                placeholder="Height, spectacles, a birthmark"
+              />
+            </Field>
+
+            <Field label="Who should the officer call?">
+              <input
+                value={missing.contactName}
+                onChange={(e) => setMissing({ ...missing, contactName: e.target.value })}
+                className={FIELD}
+                placeholder="Your name"
+              />
+            </Field>
+
+            <Field label="Contact number">
+              <input
+                value={missing.contactPhone}
+                onChange={(e) =>
+                  setMissing({ ...missing, contactPhone: e.target.value })
+                }
+                inputMode="tel"
+                className={FIELD}
+                placeholder="Mobile"
+              />
+            </Field>
+          </div>
+
+          <p className="mt-3 text-[11px] text-red-800">
+            A recent photograph helps more than anything else. Add one in the
+            next step if you have it.
+          </p>
+        </PublicCard>
+      ) : null}
+
       {/* STEP 3 — photo */}
       <PublicCard>
         <h2 className="text-sm font-semibold text-slate-900">
-          3. Add a photo <span className="font-normal text-slate-500">(optional)</span>
+          3. Add a photo or video{" "}
+          <span className="font-normal text-slate-500">(optional)</span>
         </h2>
         {photo ? (
           <div className="mt-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photo.dataUrl}
-              alt="Selected evidence"
-              className="max-h-56 w-full rounded-md object-cover"
-            />
+            {attachmentIsVideo ? (
+              <video
+                src={photo.dataUrl}
+                controls
+                playsInline
+                className="max-h-56 w-full rounded-md bg-black"
+              />
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={photo.dataUrl}
+                alt="Selected evidence"
+                className="max-h-56 w-full rounded-md object-cover"
+              />
+            )}
             <button
               type="button"
               onClick={() => setPhoto(null)}
               className="mt-2 text-sm text-red-600 underline"
             >
-              Remove photo
+              Remove {attachmentIsVideo ? "video" : "photo"}
             </button>
           </div>
         ) : (
           <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 py-6 text-sm font-medium text-slate-600 hover:border-amber-400">
             <Camera className="h-5 w-5" />
-            Take or choose a photo
+            Take or choose a photo or video
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
               capture="environment"
               onChange={pickPhoto}
               className="hidden"
             />
           </label>
         )}
+        <p className="mt-2 text-[11px] text-slate-500">
+          Photo up to 5 MB, video up to 20 MB.
+        </p>
       </PublicCard>
 
       {/* STEP 4 — location */}
