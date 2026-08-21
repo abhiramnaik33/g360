@@ -1,0 +1,31 @@
+# Render blueprint for G-PANDAL 360.
+#
+# One web service: the Dockerfile builds the React client and the Express API
+# and runs them from a single origin, so the session cookie stays same-site.
+# MongoDB is external (Atlas) — MONGODB_URI is supplied in the dashboard.
+services:
+  - type: web
+    name: g-pandal-360
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # The SPA shell answers here, so a 200 means the client built and the API
+    # booted and reached MongoDB.
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render generates this once and keeps it stable across deploys, so
+      # existing sessions survive a redeploy.
+      - key: JWT_SECRET
+        generateValue: true
+      # Supplied in the dashboard — the Atlas connection string.
+      - key: MONGODB_URI
+        sync: false
+      # Set to the service's own https URL once Render assigns it; QR codes are
+      # generated against this value.
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false

@@ -1,0 +1,33 @@
+# dependencies and build output are produced inside the image
+node_modules
+client/node_modules
+server/node_modules
+client/dist
+server/dist
+.next
+out
+build
+
+# the superseded Next.js + Prisma application at the repo root
+src
+prisma
+public
+app
+next.config.ts
+prisma.config.ts
+postcss.config.mjs
+eslint.config.mjs
+tsconfig.json
+package.json
+package-lock.json
+
+# local-only
+.git
+.github
+docs
+*.md
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal

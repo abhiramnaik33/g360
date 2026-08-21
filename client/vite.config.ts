@@ -8,6 +8,11 @@ export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(import.meta.dirname, "src") },
   },
+  // Tailwind runs through the Vite plugin above, so this project needs no
+  // PostCSS config. Declaring an inline one stops Vite searching parent
+  // directories, where the superseded Next.js app's postcss.config.mjs would
+  // otherwise be picked up and fail on a plugin that is not installed here.
+  css: { postcss: { plugins: [] } },
   server: {
     port: 5173,
     // The API keeps its own origin; the client talks to it with credentials.
