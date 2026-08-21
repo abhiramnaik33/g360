@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/*
+  G-PANDAL 360 DESIGN SYSTEM
+
+  Two deliberate surfaces:
+   - COMMAND  (dark, dense, high-contrast)  — officer/command-centre screens
+   - PUBLIC   (light, calm, large targets)  — citizen QR, report and track pages
+
+  The palette is functional rather than decorative: colour carries status
+  meaning (risk, SLA, approval) and nothing else.
+*/
+
+@theme {
+  /* --- Command surface (dark) --- */
+  --color-cmd-bg: #0a0f1a;
+  --color-cmd-surface: #111827;
+  --color-cmd-surface-2: #172032;
+  --color-cmd-surface-3: #1f2b40;
+  --color-cmd-border: #253148;
+  --color-cmd-border-strong: #35455f;
+  --color-cmd-text: #e8edf6;
+  --color-cmd-muted: #93a2bb;
+  --color-cmd-dim: #6b7c96;
+
+  /* --- Brand --- */
+  --color-brand: #f59e0b;
+  --color-brand-strong: #d97706;
+  --color-brand-soft: #78350f;
+
+  /* --- Status --- */
+  --color-status-ok: #22c55e;
+  --color-status-ok-soft: #14361f;
+  --color-status-warn: #f59e0b;
+  --color-status-warn-soft: #3d2a06;
+  --color-status-crit: #ef4444;
+  --color-status-crit-soft: #3f1414;
+  --color-status-info: #38bdf8;
+  --color-status-info-soft: #0c2b3b;
+  --color-status-idle: #64748b;
+  --color-status-idle-soft: #1e293b;
+
+  /* --- Risk bands --- */
+  --color-risk-low: #22c55e;
+  --color-risk-medium: #f59e0b;
+  --color-risk-high: #ef4444;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", "Segoe UI Mono",
+    monospace;
+
+  --radius-card: 0.375rem;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-cmd-bg);
+  color: var(--color-cmd-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "tnum";
+}
+
+/* Public / citizen surface — light, readable on a phone in daylight. */
+.surface-public {
+  color-scheme: light;
+  background-color: #f5f6f8;
+  color: #0f172a;
+}
+
+/* --- Scrollbars: thin, unobtrusive, always visible in dense tables --- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-cmd-border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--color-cmd-border-strong);
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* --- Typographic helpers used across command screens --- */
+.label-caps {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-cmd-dim);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.code-id {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+}
+
+/* --- Focus ring: visible for keyboard users on both surfaces --- */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* --- MapLibre overrides so the map reads as part of the console --- */
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib a {
+  background: rgba(10, 15, 26, 0.75) !important;
+  color: var(--color-cmd-dim) !important;
+  font-size: 10px !important;
+}
+.maplibregl-popup-content {
+  background: var(--color-cmd-surface-2) !important;
+  color: var(--color-cmd-text) !important;
+  border: 1px solid var(--color-cmd-border-strong) !important;
+  border-radius: 4px !important;
+  padding: 0 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: var(--color-cmd-surface-2) !important;
+  border-bottom-color: var(--color-cmd-surface-2) !important;
+}
+.maplibregl-popup-close-button {
+  color: var(--color-cmd-muted) !important;
+  font-size: 18px !important;
+  padding-right: 6px !important;
+}
+.maplibregl-ctrl-group {
+  background: var(--color-cmd-surface-2) !important;
+  border: 1px solid var(--color-cmd-border) !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-cmd-border) !important;
+}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.85);
+}
+
+/* Pandal marker pins drawn as DOM elements over the map. */
+.pandal-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.pandal-pin:hover {
+  transform: scale(1.35);
+}
+.pandal-pin--pulse::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  animation: pin-pulse 1.8s ease-out infinite;
+}
+
+@keyframes pin-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

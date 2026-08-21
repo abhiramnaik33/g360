@@ -1,0 +1,106 @@
+import { ROLES, type Role } from "@/lib/constants";
+
+/**
+ * Capability-based authorisation, mirrored from the API.
+ *
+ * The server remains the authority — this copy only decides what the console
+ * *shows*, so a screen never renders an action the API would refuse.
+ */
+export const CAPABILITIES = {
+  // Command centre
+  VIEW_COMMAND_CENTRE: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.TRAFFIC_OFFICER,
+    ROLES.DEPARTMENT_OFFICER,
+  ],
+  VIEW_ANALYTICS: [ROLES.SUPER_ADMIN, ROLES.POLICE_OFFICER, ROLES.TRAFFIC_OFFICER],
+  VIEW_AUDIT_LOG: [ROLES.SUPER_ADMIN, ROLES.POLICE_OFFICER],
+  MANAGE_USERS: [ROLES.SUPER_ADMIN],
+
+  // Pandals
+  VIEW_ALL_PANDALS: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.TRAFFIC_OFFICER,
+    ROLES.DEPARTMENT_OFFICER,
+    ROLES.BEAT_OFFICER,
+  ],
+  ACTIVATE_PANDAL: [ROLES.SUPER_ADMIN, ROLES.POLICE_OFFICER],
+  SUSPEND_PANDAL: [ROLES.SUPER_ADMIN, ROLES.POLICE_OFFICER],
+  ARCHIVE_PANDAL: [ROLES.SUPER_ADMIN, ROLES.POLICE_OFFICER],
+
+  // Applications & approvals
+  SUBMIT_APPLICATION: [ROLES.ORGANISER],
+  REVIEW_APPLICATION: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.TRAFFIC_OFFICER,
+    ROLES.DEPARTMENT_OFFICER,
+  ],
+  DECIDE_DEPARTMENT_APPROVAL: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.TRAFFIC_OFFICER,
+    ROLES.DEPARTMENT_OFFICER,
+  ],
+
+  // Complaints
+  VIEW_COMPLAINTS: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.TRAFFIC_OFFICER,
+    ROLES.BEAT_OFFICER,
+  ],
+  ASSIGN_COMPLAINT: [ROLES.SUPER_ADMIN, ROLES.POLICE_OFFICER],
+  RESPOND_COMPLAINT: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.BEAT_OFFICER,
+    ROLES.TRAFFIC_OFFICER,
+  ],
+  CLOSE_COMPLAINT: [ROLES.SUPER_ADMIN, ROLES.POLICE_OFFICER],
+
+  // Inspections
+  VIEW_INSPECTIONS: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.BEAT_OFFICER,
+    ROLES.DEPARTMENT_OFFICER,
+  ],
+  CONDUCT_INSPECTION: [
+    ROLES.SUPER_ADMIN,
+    ROLES.POLICE_OFFICER,
+    ROLES.BEAT_OFFICER,
+    ROLES.DEPARTMENT_OFFICER,
+  ],
+
+  // Traffic & immersion
+  MANAGE_TRAFFIC: [ROLES.SUPER_ADMIN, ROLES.TRAFFIC_OFFICER],
+  VIEW_TRAFFIC: [
+    ROLES.SUPER_ADMIN,
+    ROLES.TRAFFIC_OFFICER,
+    ROLES.POLICE_OFFICER,
+    ROLES.BEAT_OFFICER,
+  ],
+  MANAGE_IMMERSION: [ROLES.SUPER_ADMIN, ROLES.TRAFFIC_OFFICER, ROLES.POLICE_OFFICER],
+  REGISTER_IMMERSION: [ROLES.ORGANISER],
+
+  // Surfaces
+  USE_FIELD_APP: [ROLES.BEAT_OFFICER, ROLES.POLICE_OFFICER, ROLES.SUPER_ADMIN],
+  USE_ORGANISER_PORTAL: [ROLES.ORGANISER],
+} as const satisfies Record<string, readonly Role[]>;
+
+export type Capability = keyof typeof CAPABILITIES;
+
+export function can(user: { role: string } | null | undefined, capability: Capability): boolean {
+  if (!user) return false;
+  return (CAPABILITIES[capability] as readonly string[]).includes(user.role);
+}
+
+/** Where a signed-in user belongs when they land on the site root. */
+export function homeFor(role: string): string {
+  if (role === ROLES.ORGANISER) return "/organiser";
+  if (role === ROLES.BEAT_OFFICER) return "/officer";
+  return "/dashboard";
+}

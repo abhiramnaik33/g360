@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A nine-step walkthrough of the G-PANDAL 360 flow, from a visitor finding a pandal to the police approving one and the QR code that verifies it.">
+<title>G-PANDAL 360 Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+
+<style>
+  /* ==========================================================================
+     G-PANDAL 360 — presentation walkthrough
+
+     Palette is taken from the product itself: the marigold/turmeric accent the
+     platform already uses, against the deep navy of the command console. The
+     neutral is a cool paper grey biased toward that navy, so it reads as chosen
+     rather than as default #f5f5f5.
+     ========================================================================== */
+
+  :root {
+    color-scheme: light;
+
+    --ground:        #F1F3F6;
+    --surface:       #FFFFFF;
+    --surface-sunk:  #E8EBF0;
+    --line:          #D5DAE3;
+    --line-strong:   #B9C1CE;
+
+    --ink:           #101520;
+    --ink-soft:      #414B5C;
+    --ink-mute:      #6B7688;
+
+    --saffron:       #B45F06;   /* accent, contrast-safe on light */
+    --saffron-fill:  #F0A32E;   /* the same hue where it is a fill, not text */
+    --saffron-wash:  #FDF3E3;
+    --navy:          #16324F;
+    --navy-wash:     #E7ECF3;
+
+    --ok:            #1A6B4A;
+    --warn:          #91560A;
+    --crit:          #A31D1D;
+
+    --lane-host:     #FBF5EA;
+    --lane-police:   #EAEEF5;
+    --lane-visitor:  #EDF3EF;
+    --lane-system:   #E9EBF0;
+
+    --radius: 4px;
+    --shadow: 0 1px 2px rgba(16, 21, 32, .06), 0 8px 24px -12px rgba(16, 21, 32, .18);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+
+      --ground:        #0B0F16;
+      --surface:       #141A25;
+      --surface-sunk:  #1B2330;
+      --line:          #27303F;
+      --line-strong:   #3A4557;
+
+      --ink:           #E9EDF5;
+      --ink-soft:      #B4BECD;
+      --ink-mute:      #7D8899;
+
+      --saffron:       #F0A93E;
+      --saffron-fill:  #C97D14;
+      --saffron-wash:  #2A1F0E;
+      --navy:          #8FB3D9;
+      --navy-wash:     #17222F;
+
+      --ok:            #46B382;
+      --warn:          #D79A3A;
+      --crit:          #E4736F;
+
+      --lane-host:     #1E1A12;
+      --lane-police:   #141C28;
+      --lane-visitor:  #121E19;
+      --lane-system:   #171B24;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px -12px rgba(0, 0, 0, .7);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ground:        #0B0F16;
+    --surface:       #141A25;
+    --surface-sunk:  #1B2330;
+    --line:          #27303F;
+    --line-strong:   #3A4557;
+
+    --ink:           #E9EDF5;
+    --ink-soft:      #B4BECD;
+    --ink-mute:      #7D8899;
+
+    --saffron:       #F0A93E;
+    --saffron-fill:  #C97D14;
+    --saffron-wash:  #2A1F0E;
+    --navy:          #8FB3D9;
+    --navy-wash:     #17222F;
+
+    --ok:            #46B382;
+    --warn:          #D79A3A;
+    --crit:          #E4736F;
+
+    --lane-host:     #1E1A12;
+    --lane-police:   #141C28;
+    --lane-visitor:  #121E19;
+    --lane-system:   #171B24;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 8px 24px -12px rgba(0, 0, 0, .7);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px 72px;
+  }
+
+  h1, h2, h3, .display {
+    font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eyebrow {
+    font-family: "Archivo", sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--saffron);
+    margin: 0;
+  }
+
+  /* ---------- Header ---------- */
+
+  header.masthead {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .masthead-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 34px 20px 30px;
+    display: grid;
+    gap: 18px;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .masthead h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.05; }
+  .masthead p {
+    margin: 10px 0 0;
+    max-width: 62ch;
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+  .stamp {
+    border: 2px solid var(--saffron);
+    color: var(--saffron);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-family: "Archivo", sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  @media (max-width: 720px) {
+    .masthead-inner { grid-template-columns: 1fr; align-items: start; }
+    .stamp { justify-self: start; }
+  }
+
+  /* ---------- Sections ---------- */
+
+  section { margin-top: 52px; }
+  .section-head { margin-bottom: 18px; }
+  .section-head h2 { font-size: clamp(21px, 2.4vw, 27px); margin-top: 4px; }
+  .section-head p {
+    margin: 8px 0 0;
+    color: var(--ink-soft);
+    max-width: 68ch;
+  }
+
+  /* ---------- Figure ---------- */
+
+  figure {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .figure-scroll { overflow-x: auto; padding: 20px; }
+  figure svg { display: block; min-width: 900px; max-width: 100%; height: auto; }
+  figcaption {
+    border-top: 1px solid var(--line);
+    padding: 12px 20px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    background: var(--surface-sunk);
+  }
+
+  /* ---------- Walkthrough ---------- */
+
+  .walk {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .walk { grid-template-columns: 1fr; } }
+
+  .rail {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 6px;
+    position: sticky;
+    top: 16px;
+  }
+  @media (max-width: 900px) { .rail { position: static; } }
+
+  .rail button {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    align-items: baseline;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    padding: 9px 10px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .rail button:hover { background: var(--surface-sunk); color: var(--ink); }
+  .rail button .n {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-mute);
+  }
+  .rail button[aria-current="true"] {
+    background: var(--saffron-wash);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .rail button[aria-current="true"] .n { color: var(--saffron); }
+
+  /* Steps are all visible until JS turns on one-at-a-time mode. */
+  .steps { display: grid; gap: 22px; }
+  .steps.js-on .step { display: none; }
+  .steps.js-on .step.active { display: block; }
+
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .step-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-sunk);
+  }
+  .step-n {
+    font-family: "Archivo", sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--saffron);
+  }
+  .step-body { padding: 22px; }
+  .step-body h3 { font-size: 22px; }
+  .step-body > p { margin: 10px 0 0; color: var(--ink-soft); max-width: 66ch; }
+
+  .actor {
+    font-family: "Archivo", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+  .actor.visitor { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 9%, transparent); }
+  .actor.host    { color: var(--saffron); border-color: color-mix(in srgb, var(--saffron) 45%, transparent); background: var(--saffron-wash); }
+  .actor.police  { color: var(--navy); border-color: color-mix(in srgb, var(--navy) 40%, transparent); background: var(--navy-wash); }
+  .actor.system  { color: var(--ink-mute); border-color: var(--line-strong); background: var(--ground); }
+
+  .route {
+    margin-left: auto;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12.5px;
+    color: var(--ink-mute);
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 3px 8px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 20px;
+  }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+
+  .block h4 {
+    font-family: "Archivo", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 8px;
+  }
+  .block ul { margin: 0; padding-left: 18px; }
+  .block li { margin: 4px 0; color: var(--ink-soft); font-size: 15px; }
+  .block li strong { color: var(--ink); font-weight: 600; }
+
+  .artefact {
+    margin-top: 20px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--saffron-fill);
+    border-radius: var(--radius);
+    background: var(--saffron-wash);
+    padding: 13px 16px;
+  }
+  .artefact .lbl {
+    font-family: "Archivo", sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--saffron);
+  }
+  .artefact .val {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+  .artefact .note { font-size: 13.5px; color: var(--ink-soft); margin-top: 4px; }
+
+  .say {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--ground);
+  }
+  .say .lbl {
+    font-family: "Archivo", sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    display: block;
+    margin-bottom: 5px;
+  }
+  .say q {
+    font-style: italic;
+    color: var(--ink);
+    font-size: 15.5px;
+    quotes: "\201C" "\201D";
+  }
+
+  .nav {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-sunk);
+  }
+  .nav button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .nav button:hover:not(:disabled) { border-color: var(--saffron); color: var(--saffron); }
+  .nav button:disabled { opacity: .4; cursor: default; }
+  .nav .pos { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--ink-mute); }
+  .steps:not(.js-on) .nav { display: none; }
+
+  /* ---------- Underneath ---------- */
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 820px) { .grid3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card h3 { font-size: 17px; }
+  .card p { margin: 8px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+  .card .trace {
+    margin-top: 12px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 9px 11px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* ---------- Table ---------- */
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 560px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  th {
+    font-family: "Archivo", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    background: var(--surface-sunk);
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.mono { font-size: 13.5px; }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-mute);
+    font-size: 13px;
+  }
+
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--saffron);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <p class="eyebrow">Ganeshotsava permission platform</p>
+      <h1>How a pandal gets<br>registered, approved and reviewed</h1>
+      <p>
+        Four people, one system. This page walks the whole journey in nine steps —
+        from a visitor looking for a pandal to visit, through the host's
+        registration and the police decision, to the QR code that lets anyone
+        standing in the street verify the permission is real.
+      </p>
+    </div>
+    <div class="stamp">G-PANDAL<br>360</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= THE WHOLE FLOW ================= -->
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">The mechanism</p>
+      <h2>Who holds the request, and what it leaves behind</h2>
+      <p>
+        The request passes through three pairs of hands. Each handoff makes the
+        platform mint something durable — an ID, a QR code, a complaint number —
+        which is what the next person acts on.
+      </p>
+    </div>
+
+    <figure>
+      <div class="figure-scroll">
+        <svg viewBox="0 0 1240 500" role="img"
+             aria-label="Swimlane diagram: the host fills one form and submits it; the police review it, exchange messages with the host, then approve or deny; on approval the system issues a Pandal ID and QR code; a visitor scans that QR, verifies the permission, and either leaves a rating or reports an issue, which returns to the police as a complaint with an SLA clock. Every hop is written to the audit log.">
+
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor"/>
+            </marker>
+            <marker id="ar-acc" viewBox="0 0 10 10" refX="9" refY="5"
+                    markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--saffron)"/>
+            </marker>
+          </defs>
+
+          <!-- lane bands -->
+          <rect x="0" y="44"  width="1240" height="80"  fill="var(--lane-host)"/>
+          <rect x="0" y="140" width="1240" height="80"  fill="var(--lane-police)"/>
+          <rect x="0" y="236" width="1240" height="80"  fill="var(--lane-visitor)"/>
+          <rect x="0" y="344" width="1240" height="100" fill="var(--lane-system)"/>
+
+          <!-- lane labels -->
+          <g font-family="Archivo, sans-serif" font-size="11" font-weight="700"
+             letter-spacing="1.6" fill="currentColor" opacity=".62" text-anchor="end">
+            <text x="104" y="88">HOST</text>
+            <text x="104" y="184">POLICE</text>
+            <text x="104" y="280">VISITOR</text>
+            <text x="104" y="398">SYSTEM</text>
+          </g>
+
+          <!-- dashed connectors: action → artefact minted -->
+          <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".34">
+            <line x1="230"  y1="108" x2="230"  y2="364"/>
+            <line x1="510"  y1="204" x2="510"  y2="364"/>
+            <line x1="830"  y1="204" x2="830"  y2="364"/>
+            <line x1="1070" y1="300" x2="1070" y2="364"/>
+          </g>
+
+          <!-- actor steps -->
+          <g fill="var(--surface)" stroke="currentColor" stroke-width="1.4" opacity="1">
+            <rect x="120" y="56"  width="220" height="52" rx="3"/>
+            <rect x="400" y="152" width="220" height="52" rx="3"/>
+            <rect x="680" y="152" width="220" height="52" rx="3"/>
+            <rect x="960" y="248" width="220" height="52" rx="3"/>
+          </g>
+
+          <g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+            <text x="230" y="78" font-weight="600">Fills one form</text>
+            <text x="230" y="95" font-size="11.5" opacity=".72">Sangha, Adhyaksha, site, safety</text>
+
+            <text x="510" y="174" font-weight="600">Reviews the request</text>
+            <text x="510" y="191" font-size="11.5" opacity=".72">everything on one screen</text>
+
+            <text x="790" y="174" font-weight="600">Approves or denies</text>
+            <text x="790" y="191" font-size="11.5" opacity=".72">one decision, recorded</text>
+
+            <text x="1070" y="270" font-weight="600">Scans the QR</text>
+            <text x="1070" y="287" font-size="11.5" opacity=".72">then rates, or reports</text>
+          </g>
+
+          <!-- flow arrows -->
+          <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+            <path d="M340,82 H510 V146"/>
+            <path d="M620,178 H672"/>
+            <path d="M790,204 V218 H1070 V242"/>
+          </g>
+
+          <!-- the two-way conversation, in the accent: a query need not be a denial -->
+          <g stroke="var(--saffron)" stroke-width="1.6" fill="none" marker-end="url(#ar-acc)">
+            <path d="M470,152 V126 H250 V110"/>
+          </g>
+
+          <!-- the complaint returning to the police -->
+          <g stroke="currentColor" stroke-width="1.6" fill="none"
+             stroke-dasharray="5 4" marker-end="url(#ar)">
+            <path d="M960,274 H620 V210"/>
+          </g>
+
+          <!-- arrow labels -->
+          <g font-family="IBM Plex Sans, sans-serif" font-size="11" fill="currentColor" text-anchor="middle">
+            <text x="425" y="74" opacity=".78">submits</text>
+            <text x="646" y="170" opacity=".78">decides</text>
+            <text x="930" y="212" opacity=".78">QR printed &amp; displayed</text>
+            <text x="360" y="121" fill="var(--saffron)">asks a question · host replies</text>
+            <text x="790" y="292" opacity=".78">complaint → officer assigned, SLA starts</text>
+          </g>
+
+          <!-- artefacts the system mints -->
+          <g>
+            <rect x="120" y="364" width="220" height="56" rx="3"
+                  fill="var(--surface)" stroke="currentColor" stroke-width="1" opacity=".95"/>
+            <rect x="400" y="364" width="220" height="56" rx="3"
+                  fill="var(--surface)" stroke="currentColor" stroke-width="1" opacity=".95"/>
+            <rect x="680" y="364" width="220" height="56" rx="3"
+                  fill="var(--surface)" stroke="currentColor" stroke-width="1" opacity=".95"/>
+            <rect x="960" y="364" width="220" height="56" rx="3"
+                  fill="var(--surface)" stroke="currentColor" stroke-width="1" opacity=".95"/>
+          </g>
+
+          <g text-anchor="middle" fill="currentColor">
+            <text x="230" y="382" font-family="Archivo, sans-serif" font-size="9.5"
+                  font-weight="700" letter-spacing="1.1" opacity=".6">APPLICATION ID</text>
+            <text x="230" y="401" font-family="IBM Plex Mono, monospace" font-size="12.5"
+                  font-weight="600">APP-SHM-2026-0026</text>
+
+            <text x="510" y="382" font-family="Archivo, sans-serif" font-size="9.5"
+                  font-weight="700" letter-spacing="1.1" opacity=".6">QUEUED FOR CLEARANCE</text>
+            <text x="510" y="401" font-family="IBM Plex Sans, sans-serif" font-size="12">5 departments</text>
+
+            <text x="790" y="382" font-family="Archivo, sans-serif" font-size="9.5"
+                  font-weight="700" letter-spacing="1.1" opacity=".6">PANDAL ID + QR</text>
+            <text x="790" y="401" font-family="IBM Plex Mono, monospace" font-size="12.5"
+                  font-weight="600">PND-SHM-2026-0026</text>
+
+            <text x="1070" y="382" font-family="Archivo, sans-serif" font-size="9.5"
+                  font-weight="700" letter-spacing="1.1" opacity=".6">RATING OR COMPLAINT</text>
+            <text x="1070" y="401" font-family="IBM Plex Mono, monospace" font-size="12.5"
+                  font-weight="600">CMP-2026-000031</text>
+          </g>
+
+          <!-- audit strip -->
+          <rect x="0" y="456" width="1240" height="32" fill="none"
+                stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity=".45"/>
+          <text x="620" y="477" text-anchor="middle" font-family="IBM Plex Sans, sans-serif"
+                font-size="12" fill="currentColor" opacity=".8">
+            Every hop above is written to the audit log — the Pandal 360 timeline is that log, not a copy of it
+          </text>
+        </svg>
+      </div>
+      <figcaption>
+        The solid arrows are the happy path. The <span style="color:var(--saffron); font-weight:600">amber arrow</span>
+        is the one that keeps a good pandal from being rejected over a
+        misunderstanding: the officer can ask the host a question and get an
+        answer without deciding. The dashed return arrow is a visitor complaint
+        coming back to the police with a response clock attached.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ================= WALKTHROUGH ================= -->
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Nine steps</p>
+      <h2>Walk through it</h2>
+      <p>
+        Click a step, or use the arrow keys. Each step names who is acting, what
+        they see, what the system does behind them, and one line you can say out
+        loud while showing it.
+      </p>
+    </div>
+
+    <div class="walk">
+      <nav class="rail" id="rail" aria-label="Walkthrough steps"></nav>
+
+      <div class="steps" id="steps">
+
+        <!-- 1 -->
+        <article class="step" data-title="A visitor looks for a pandal">
+          <div class="step-top">
+            <span class="step-n">STEP 1</span>
+            <span class="actor visitor">Visitor</span>
+            <span class="route">/</span>
+          </div>
+          <div class="step-body">
+            <h3>A visitor looks for a pandal to visit</h3>
+            <p>
+              The landing page is not a login screen. It opens with a photograph
+              of the idol, a city selector, and every registered pandal in that
+              city — because most people who come here are not officials, they
+              are families deciding where to go this evening.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>What they see</h4>
+                <ul>
+                  <li>Pick a city — <strong>Shivamogga</strong>, Bengaluru or Mysuru</li>
+                  <li>Each pandal shows its area, busiest hours and visitor rating</li>
+                  <li><strong>Directions</strong> opens the spot in Maps</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>Also on this page</h4>
+                <ul>
+                  <li><strong>Login</strong> — for officers and hosts</li>
+                  <li><strong>Host</strong> — for anyone wanting to put up a pandal</li>
+                  <li>No account needed to browse</li>
+                </ul>
+              </div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>Start here as an ordinary person — I choose my city and I can see
+              every pandal that has official permission, and what other visitors
+              thought of it.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="step" data-title="Someone decides to host">
+          <div class="step-top">
+            <span class="step-n">STEP 2</span>
+            <span class="actor host">Host</span>
+            <span class="route">/host</span>
+          </div>
+          <div class="step-body">
+            <h3>Someone decides to host a pandal</h3>
+            <p>
+              One public form — no account needed first, and no eight-step wizard.
+              It opens with the two things that identify the applicant:
+              the <strong>Sangha name</strong>, then the <strong>Adhyaksha name</strong>.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>What it asks</h4>
+                <ul>
+                  <li>Sangha / organisation, Adhyaksha, contact</li>
+                  <li>A login they create right there</li>
+                  <li>The pandal, the city, and a <strong>pin dropped on the map</strong></li>
+                  <li>Festival dates, expected crowd, volunteers, sound hours</li>
+                  <li>Fire, electrical, exits, first aid</li>
+                  <li>A signed declaration</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>Why the map pin matters</h4>
+                <ul>
+                  <li>It is the <strong>approved location</strong></li>
+                  <li>A beat officer's GPS is later checked against it</li>
+                  <li>More than 100 m away and the pandal is flagged</li>
+                </ul>
+              </div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>Anyone can start this — they don't need an account first. The form
+              creates the account, the organisation and the request all at once.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="step" data-title="The system mints the request">
+          <div class="step-top">
+            <span class="step-n">STEP 3</span>
+            <span class="actor system">System</span>
+            <span class="route">POST /api/public/host</span>
+          </div>
+          <div class="step-body">
+            <h3>The system turns that form into a real record</h3>
+            <p>
+              One submission creates five things at once and hands back a
+              reference the host can quote on the phone.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>Created together</h4>
+                <ul>
+                  <li>The host's <strong>login</strong></li>
+                  <li>The <strong>organisation</strong></li>
+                  <li>The <strong>pandal</strong>, in PENDING</li>
+                  <li>Its geo-tagged <strong>location</strong></li>
+                  <li>One pending clearance per <strong>department</strong></li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>And immediately</h4>
+                <ul>
+                  <li>Routed to the <strong>nearest police station</strong></li>
+                  <li>Officers on that station are notified</li>
+                  <li>A first <strong>risk score</strong> is computed</li>
+                </ul>
+              </div>
+            </div>
+            <div class="artefact">
+              <div class="lbl">Application ID returned to the host</div>
+              <div class="val">APP-SHM-2026-0026</div>
+              <div class="note">Along with the Pandal ID reserved for it — <span class="mono">PND-SHM-2026-0026</span>.</div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>They walk away with a number. Nothing is sitting in someone's
+              inbox — it is already in the police queue.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="step" data-title="Police open the request">
+          <div class="step-top">
+            <span class="step-n">STEP 4</span>
+            <span class="actor police">Police</span>
+            <span class="route">/approvals</span>
+          </div>
+          <div class="step-body">
+            <h3>The police see every request in one place</h3>
+            <p>
+              The Host Requests queue lists what is waiting. Opening one shows the
+              whole application on a single screen — no hunting through
+              attachments or asking another department what they think.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>On one screen</h4>
+                <ul>
+                  <li>Who is hosting, and how to reach them</li>
+                  <li>The exact site, on a map</li>
+                  <li>Crowd, timings, sound hours, volunteers</li>
+                  <li>Fire, electrical, exits, CCTV</li>
+                  <li>Which of the five departments have cleared</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>And a judgement aid</h4>
+                <ul>
+                  <li>A <strong>risk score</strong> with every contributing reason spelled out</li>
+                  <li>Never a number on its own</li>
+                </ul>
+              </div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>This is the officer's view. Everything they need to decide is on
+              this one page — including why the system thinks this site is
+              risky.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="step" data-title="Police talk to the host">
+          <div class="step-top">
+            <span class="step-n">STEP 5</span>
+            <span class="actor police">Police</span>
+            <span class="actor host">Host</span>
+            <span class="route">Message thread</span>
+          </div>
+          <div class="step-body">
+            <h3>A question does not have to become a rejection</h3>
+            <p>
+              Most requests are not clearly good or clearly bad — something is
+              just unclear. So the officer can message the host and get an answer
+              on the same record, instead of denying it and making them start over.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>Officer writes</h4>
+                <ul>
+                  <li>“Please confirm the access lane stays clear for a fire tender during the evening peak.”</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>Host replies, in their portal</h4>
+                <ul>
+                  <li>“Yes sir, we will keep 6 metres clear on the north side and volunteers will man it from 6 PM.”</li>
+                </ul>
+              </div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>This is the part that makes the system usable in practice — the
+              officer can ask, rather than reject and wait for a fresh
+              application.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6 -->
+        <article class="step" data-title="Police decide">
+          <div class="step-top">
+            <span class="step-n">STEP 6</span>
+            <span class="actor police">Police</span>
+            <span class="route">Approve / Deny</span>
+          </div>
+          <div class="step-body">
+            <h3>One decision, and the permission exists</h3>
+            <p>
+              Approve or deny — one action on the whole request. Approving
+              activates the permission and issues the QR the host will display.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>Approve</h4>
+                <ul>
+                  <li>Permission becomes <strong>active</strong> for the festival dates</li>
+                  <li><strong>QR code issued</strong>, ready to print</li>
+                  <li>Host notified</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>Deny</h4>
+                <ul>
+                  <li>Requires a written reason</li>
+                  <li>The host sees that exact reason</li>
+                </ul>
+              </div>
+            </div>
+            <div class="artefact">
+              <div class="lbl">Recorded honestly</div>
+              <div class="val">Cleared on police authority: TRAFFIC, FIRE, MUNICIPALITY, ELECTRICAL</div>
+              <div class="note">
+                Where a department has not signed for itself, approving records it
+                under the deciding officer's name — written into both the clearance
+                and the audit trail, so the record never implies Fire signed
+                something Fire did not.
+              </div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>One click and the permission is live. And if a department hasn't
+              signed yet, the record says plainly that the police cleared it on
+              their behalf.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7 -->
+        <article class="step" data-title="A visitor scans the QR">
+          <div class="step-top">
+            <span class="step-n">STEP 7</span>
+            <span class="actor visitor">Visitor</span>
+            <span class="route">/pandal/PND-SHM-2026-0026</span>
+          </div>
+          <div class="step-body">
+            <h3>Anyone standing there can check the permission is real</h3>
+            <p>
+              The host prints the QR and displays it. The code itself carries no
+              status — the page it opens reads the permission from the database
+              every single time, so a change is visible the instant it happens.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>What the banner says</h4>
+                <ul>
+                  <li><strong style="color:var(--ok)">PERMISSION VALID</strong></li>
+                  <li><strong style="color:var(--crit)">PERMISSION EXPIRED</strong> — validity has run out</li>
+                  <li><strong style="color:var(--crit)">PERMISSION REVOKED</strong> — suspended by the police</li>
+                  <li><strong style="color:var(--warn)">OUTDATED QR CODE</strong> — an older printed code</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>Deliberately not shown</h4>
+                <ul>
+                  <li>Organiser phone numbers</li>
+                  <li>Officer names or internal remarks</li>
+                  <li>Risk scores and complaint history</li>
+                </ul>
+              </div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>If the police revoke this permission at four o'clock, anyone who
+              scans at four-o-one sees REVOKED. The QR doesn't hold the answer —
+              it just asks the question.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8 -->
+        <article class="step" data-title="Feedback, or a complaint">
+          <div class="step-top">
+            <span class="step-n">STEP 8</span>
+            <span class="actor visitor">Visitor</span>
+            <span class="route">/feedback · /report</span>
+          </div>
+          <div class="step-body">
+            <h3>Two different things a visitor might want to say</h3>
+            <p>
+              These are kept apart on purpose. Rating a pandal and reporting a
+              live hazard are not the same job, and merging them would bury the
+              second one.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>Leave feedback</h4>
+                <ul>
+                  <li>A star rating and a few words</li>
+                  <li>Shows on the pandal's public page and the landing list</li>
+                  <li>A rating of 2 or below quietly alerts the police</li>
+                  <li>No response clock — it is an opinion</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>Report an issue</h4>
+                <ul>
+                  <li>Noise, traffic, fire, electrical, missing person…</li>
+                  <li>Photo and GPS attached</li>
+                  <li>Gets a <strong>Complaint ID</strong> and a response deadline</li>
+                  <li>Trackable by the person who reported it</li>
+                </ul>
+              </div>
+            </div>
+            <div class="artefact">
+              <div class="lbl">Complaint raised</div>
+              <div class="val">CMP-2026-000031 · MEDIUM · 30 minute target</div>
+              <div class="note">Emergency 5 min · High 15 · Medium 30 · Low 60. Overdue complaints escalate on their own.</div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>A rating is feedback. “There's an exposed live wire” is not — that
+              one starts a clock and puts an officer's name against it.</q>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9 -->
+        <article class="step" data-title="The response closes the loop">
+          <div class="step-top">
+            <span class="step-n">STEP 9</span>
+            <span class="actor police">Police</span>
+            <span class="route">/complaints · /officer</span>
+          </div>
+          <div class="step-body">
+            <h3>The complaint is worked, and the citizen sees the outcome</h3>
+            <p>
+              The control room assigns it, a beat officer attends on their phone,
+              and what the officer writes as the action taken is exactly what the
+              person who reported it reads.
+            </p>
+            <div class="cols">
+              <div class="block">
+                <h4>The chain</h4>
+                <ul>
+                  <li>Control room <strong>acknowledges</strong> and assigns</li>
+                  <li>Beat officer marks <strong>on site</strong></li>
+                  <li>Inspects with a checklist, uploads photos with GPS</li>
+                  <li><strong>Resolves</strong> with a written action</li>
+                </ul>
+              </div>
+              <div class="block">
+                <h4>What follows automatically</h4>
+                <ul>
+                  <li>The pandal's <strong>risk score</strong> is recomputed</li>
+                  <li>The command centre updates</li>
+                  <li>The citizen's tracking page shows the outcome</li>
+                  <li>Breached deadlines escalate up the chain</li>
+                </ul>
+              </div>
+            </div>
+            <div class="say">
+              <span class="lbl">Say this</span>
+              <q>The loop actually closes. The person who reported it can see what
+              was done about it — that's the part most complaint systems never
+              deliver.</q>
+            </div>
+          </div>
+        </article>
+
+        <div class="nav">
+          <button id="prev" type="button">← Previous</button>
+          <button id="next" type="button">Next →</button>
+          <span class="pos" id="pos"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= UNDERNEATH ================= -->
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">Always running</p>
+      <h2>Three things that are not steps</h2>
+      <p>
+        These do not wait to be clicked. They run underneath every step above,
+        which is what makes the nine steps hold together rather than being nine
+        separate screens.
+      </p>
+    </div>
+
+    <div class="grid3">
+      <div class="card">
+        <h3>The risk engine</h3>
+        <p>
+          Rule-based, never a black box. Every point comes with the reason it was
+          added — crowd size, road type, missing extinguishers, a failed
+          inspection, an open complaint. It moves with real events.
+        </p>
+        <div class="trace">74 → 81 complaint → 77 resolved → 91 inspection failed</div>
+      </div>
+
+      <div class="card">
+        <h3>The audit log</h3>
+        <p>
+          Every action writes one row. The Pandal 360 timeline is that log — not a
+          second copy of it — so the history is complete because it cannot be
+          anything else.
+        </p>
+        <div class="trace">SUBMITTED → APPROVED → QR_GENERATED → COMPLAINT → RESOLVED</div>
+      </div>
+
+      <div class="card">
+        <h3>The SLA clock</h3>
+        <p>
+          Every complaint carries a deadline from the moment it is reported. Miss
+          it and it escalates by itself, one rung at a time, without anyone having
+          to notice.
+        </p>
+        <div class="trace">Beat Officer → PSI → PI → Control Room</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DRIVE IT LIVE ================= -->
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">If you are demonstrating live</p>
+      <h2>Who to sign in as</h2>
+      <p>
+        Every account uses the password <span class="mono">Pandal@360</span>.
+        Run the visitor and host steps signed out — that is how a real member of
+        the public arrives.
+      </p>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>For this step</th><th>Sign in as</th><th>Lands on</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Steps 1–2 — visitor and host</td><td class="mono">— signed out —</td><td class="mono">/ and /host</td></tr>
+          <tr><td>Steps 4–6 — reviewing and deciding</td><td class="mono">psi.doddapet@gpandal.gov.in</td><td class="mono">/approvals</td></tr>
+          <tr><td>Steps 7–8 — scanning the QR</td><td class="mono">— signed out —</td><td class="mono">/pandal/&lt;pandal id&gt;</td></tr>
+          <tr><td>Step 9 — field response</td><td class="mono">beat.ramesh@gpandal.gov.in</td><td class="mono">/officer</td></tr>
+          <tr><td>The whole district at once</td><td class="mono">control@gpandal.gov.in</td><td class="mono">/dashboard</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    G-PANDAL 360 — Ganeshotsava permission and response platform.
+    The nine steps above are the version-one flow; the command centre, GIS map,
+    inspections, traffic and immersion modules sit behind the same records.
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var steps = Array.prototype.slice.call(
+      document.querySelectorAll('#steps .step')
+    );
+    if (!steps.length) return;
+
+    var container = document.getElementById('steps');
+    var rail = document.getElementById('rail');
+    var prev = document.getElementById('prev');
+    var next = document.getElementById('next');
+    var pos = document.getElementById('pos');
+    var i = 0;
+
+    // Enhance only once we know scripting works; without it every step is
+    // visible and the page still reads top to bottom.
+    container.classList.add('js-on');
+
+    steps.forEach(function (step, index) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML =
+        '<span class="n">' + String(index + 1).padStart(2, '0') + '</span>' +
+        '<span>' + step.getAttribute('data-title') + '</span>';
+      b.addEventListener('click', function () { show(index); });
+      rail.appendChild(b);
+    });
+
+    var railButtons = Array.prototype.slice.call(rail.querySelectorAll('button'));
+
+    function show(n) {
+      i = Math.max(0, Math.min(steps.length - 1, n));
+      steps.forEach(function (s, index) {
+        s.classList.toggle('active', index === i);
+      });
+      railButtons.forEach(function (b, index) {
+        b.setAttribute('aria-current', index === i ? 'true' : 'false');
+      });
+      prev.disabled = i === 0;
+      next.disabled = i === steps.length - 1;
+      pos.textContent = 'Step ' + (i + 1) + ' of ' + steps.length;
+    }
+
+    prev.addEventListener('click', function () { show(i - 1); });
+    next.addEventListener('click', function () { show(i + 1); });
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight') { show(i + 1); }
+      if (e.key === 'ArrowLeft') { show(i - 1); }
+    });
+
+    show(0);
+  })();
+</script>
+</body>
+</html>

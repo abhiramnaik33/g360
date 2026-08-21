@@ -1,0 +1,813 @@
+// G-PANDAL 360 — Smart Ganapathi Festival Management
+// PANDAL is the central entity. Every operational record links back to it.
+//
+// PORTABILITY NOTE: this schema is deliberately written to be valid on both
+// SQLite (local dev / demo) and PostgreSQL (production). It avoids native enums,
+// scalar lists and provider-specific types. To move to PostgreSQL, change the
+// datasource provider to "postgresql", swap the driver adapter in src/lib/db.ts
+// and point DATABASE_URL at the Postgres instance. No model changes required.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ===========================================================================
+// IDENTITY, ORGANISATION STRUCTURE & RBAC
+// ===========================================================================
+
+model Role {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String?
+  level       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Department {
+  id                  String   @id @default(uuid())
+  code                String   @unique
+  name                String
+  description         String?
+  isApprovalAuthority Boolean  @default(true)
+  contactPhone        String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  users     User[]
+  approvals DepartmentApproval[]
+}
+
+model PoliceStation {
+  id           String   @id @default(uuid())
+  code         String   @unique
+  name         String
+  ward         String
+  zone         String?
+  latitude     Float
+  longitude    Float
+  contactPhone String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  users   User[]
+  pandals Pandal[]
+
+  @@index([ward])
+}
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  phone           String?   @unique
+  name            String
+  passwordHash    String
+  role            String
+  departmentId    String?
+  policeStationId String?
+  badgeNumber     String?
+  rank            String?
+  beat            String?
+  isActive        Boolean   @default(true)
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  department    Department?    @relation(fields: [departmentId], references: [id])
+  policeStation PoliceStation? @relation(fields: [policeStationId], references: [id])
+
+  organisations         Organisation[]
+  applicationsSubmitted Application[]         @relation("ApplicationSubmitter")
+  documentsUploaded     Document[]            @relation("DocumentUploader")
+  documentsVerified     Document[]            @relation("DocumentVerifier")
+  approvalsGiven        DepartmentApproval[]
+  inspections           SafetyInspection[]
+  assignmentsReceived   ComplaintAssignment[] @relation("AssignedTo")
+  assignmentsMade       ComplaintAssignment[] @relation("AssignedBy")
+  complaintActions      ComplaintAction[]
+  complaintEvidence     ComplaintEvidence[]
+  inspectionEvidence    InspectionEvidence[]
+  trafficPlansCreated   TrafficPlan[]
+  trafficIncidents      TrafficIncident[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+  applicationMessages   ApplicationMessage[]
+
+  @@index([role])
+  @@index([policeStationId])
+  @@index([departmentId])
+}
+
+model Organisation {
+  id                 String   @id @default(uuid())
+  name               String
+  registrationNumber String?
+  type               String
+  establishedYear    Int?
+  address            String
+  ward               String?
+  presidentName      String
+  presidentPhone     String
+  secretaryName      String?
+  secretaryPhone     String?
+  email              String?
+  ownerUserId        String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  owner        User          @relation(fields: [ownerUserId], references: [id])
+  pandals      Pandal[]
+  applications Application[]
+
+  @@index([ownerUserId])
+}
+
+// ===========================================================================
+// PANDAL — THE CENTRAL ENTITY
+// ===========================================================================
+
+model Pandal {
+  id             String @id @default(uuid())
+  pandalCode     String @unique
+  name           String
+  organisationId String
+  status         String @default("DRAFT")
+  year           Int
+
+  festivalStartDate   DateTime?
+  festivalEndDate     DateTime?
+  permissionValidFrom DateTime?
+  permissionValidTo   DateTime?
+
+  expectedDailyFootfall Int     @default(0)
+  peakHoursStart        String?
+  peakHoursEnd          String?
+  soundSystemUsed       Boolean @default(false)
+  soundStartTime        String?
+  soundEndTime          String?
+  volunteerCount        Int     @default(0)
+  pandalSizeSqm         Float?
+  idolHeightFt          Float?
+
+  fireExtinguishers      Int     @default(0)
+  fireNocNumber          String?
+  electricalLoadKw       Float?
+  electricalContractor   String?
+  emergencyExits         Int     @default(0)
+  cctvCameras            Int     @default(0)
+  firstAidAvailable      Boolean @default(false)
+  drinkingWaterAvailable Boolean @default(false)
+  toiletsAvailable       Boolean @default(false)
+
+  policeStationId  String?
+  currentRiskScore Int       @default(0)
+  currentRiskLevel String    @default("LOW")
+  locationMismatch Boolean   @default(false)
+  activatedAt      DateTime?
+  suspendedAt      DateTime?
+  archivedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organisation  Organisation    @relation(fields: [organisationId], references: [id])
+  policeStation PoliceStation?  @relation(fields: [policeStationId], references: [id])
+  location      PandalLocation?
+  application   Application?
+  qrIdentity    QRIdentity?
+  immersionPlan ImmersionPlan?
+
+  approvals        DepartmentApproval[]
+  inspections      SafetyInspection[]
+  complaints       Complaint[]
+  riskScores       RiskScore[]
+  trafficPlans     TrafficPlan[]
+  documents        Document[]
+  auditLogs        AuditLog[]
+  notifications    Notification[]
+  trafficIncidents TrafficIncident[]
+  feedback         Feedback[]
+
+  @@index([status])
+  @@index([currentRiskLevel])
+  @@index([policeStationId])
+  @@index([year])
+}
+
+model PandalLocation {
+  id       String @id @default(uuid())
+  pandalId String @unique
+
+  latitude          Float
+  longitude         Float
+  address           String
+  landmark          String?
+  city              String  @default("Shivamogga")
+  ward              String
+  zone              String?
+  policeStationName String?
+  beat              String?
+
+  roadType              String  @default("INTERNAL_ROAD")
+  accessWidthM          Float?
+  nearSensitiveLocation Boolean @default(false)
+  sensitiveLocationNote String?
+
+  verifiedLatitude  Float?
+  verifiedLongitude Float?
+  verifiedAt        DateTime?
+  mismatchDistanceM Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pandal Pandal @relation(fields: [pandalId], references: [id], onDelete: Cascade)
+
+  @@index([ward])
+  @@index([city])
+}
+
+// ===========================================================================
+// APPLICATION & APPROVAL WORKFLOW
+// ===========================================================================
+
+model Application {
+  id                String  @id @default(uuid())
+  applicationCode   String  @unique
+  pandalId          String? @unique
+  organisationId    String
+  submittedByUserId String
+
+  status      String @default("DRAFT")
+  currentStep Int    @default(1)
+  formData    String @default("{}")
+
+  submittedAt     DateTime?
+  reviewStartedAt DateTime?
+  decidedAt       DateTime?
+  decisionRemarks String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pandal       Pandal?      @relation(fields: [pandalId], references: [id])
+  organisation Organisation @relation(fields: [organisationId], references: [id])
+  submittedBy  User         @relation("ApplicationSubmitter", fields: [submittedByUserId], references: [id])
+
+  documents Document[]
+  approvals DepartmentApproval[]
+  messages  ApplicationMessage[]
+
+  @@index([status])
+  @@index([organisationId])
+}
+
+model Document {
+  id               String    @id @default(uuid())
+  applicationId    String?
+  pandalId         String?
+  type             String
+  fileName         String
+  filePath         String
+  mimeType         String
+  sizeBytes        Int       @default(0)
+  uploadedByUserId String?
+  verified         Boolean   @default(false)
+  verifiedByUserId String?
+  verifiedAt       DateTime?
+  remarks          String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  pandal      Pandal?      @relation(fields: [pandalId], references: [id])
+  uploadedBy  User?        @relation("DocumentUploader", fields: [uploadedByUserId], references: [id])
+  verifiedBy  User?        @relation("DocumentVerifier", fields: [verifiedByUserId], references: [id])
+
+  @@index([applicationId])
+  @@index([pandalId])
+}
+
+model DepartmentApproval {
+  id            String @id @default(uuid())
+  pandalId      String?
+  applicationId String
+  departmentId  String
+
+  status        String    @default("PENDING")
+  officerUserId String?
+  remarks       String?
+  conditions    String?
+  slaDueAt      DateTime?
+  decidedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  pandal      Pandal?     @relation(fields: [pandalId], references: [id])
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  department  Department  @relation(fields: [departmentId], references: [id])
+  officer     User?       @relation(fields: [officerUserId], references: [id])
+
+  @@unique([applicationId, departmentId])
+  @@index([status])
+  @@index([pandalId])
+}
+
+// ===========================================================================
+// SAFETY INSPECTION
+// ===========================================================================
+
+model SafetyInspection {
+  id             String  @id @default(uuid())
+  inspectionCode String  @unique
+  pandalId       String
+  officerUserId  String
+  complaintId    String?
+
+  type   String @default("ROUTINE")
+  status String @default("SCHEDULED")
+
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  latitude          Float?
+  longitude         Float?
+  locationVerified  Boolean @default(false)
+  locationMismatchM Float?
+
+  overallResult  String?
+  score          Int     @default(0)
+  criticalIssues Int     @default(0)
+  remarks        String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pandal    Pandal     @relation(fields: [pandalId], references: [id], onDelete: Cascade)
+  officer   User       @relation(fields: [officerUserId], references: [id])
+  complaint Complaint? @relation(fields: [complaintId], references: [id])
+
+  items    InspectionItem[]
+  evidence InspectionEvidence[]
+
+  @@index([pandalId])
+  @@index([status])
+  @@index([officerUserId])
+}
+
+model InspectionItem {
+  id           String   @id @default(uuid())
+  inspectionId String
+  category     String
+  code         String
+  label        String
+  result       String   @default("NA")
+  severity     String   @default("NONE")
+  remarks      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  inspection SafetyInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+
+  @@index([inspectionId])
+}
+
+model InspectionEvidence {
+  id               String   @id @default(uuid())
+  inspectionId     String
+  filePath         String
+  fileName         String
+  mimeType         String   @default("image/jpeg")
+  caption          String?
+  latitude         Float?
+  longitude        Float?
+  capturedAt       DateTime @default(now())
+  uploadedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  inspection SafetyInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  uploadedBy User?            @relation(fields: [uploadedByUserId], references: [id])
+
+  @@index([inspectionId])
+}
+
+// ===========================================================================
+// COMPLAINT ENGINE
+// ===========================================================================
+
+model Complaint {
+  id            String  @id @default(uuid())
+  complaintCode String  @unique
+  pandalId      String?
+
+  category    String
+  description String
+  priority    String @default("MEDIUM")
+  status      String @default("NEW")
+  source      String @default("QR")
+
+  citizenName  String?
+  citizenPhone String?
+  isAnonymous  Boolean @default(true)
+
+  latitude  Float?
+  longitude Float?
+  address   String?
+
+  reportedAt      DateTime  @default(now())
+  acknowledgedAt  DateTime?
+  assignedAt      DateTime?
+  firstResponseAt DateTime?
+  resolvedAt      DateTime?
+  closedAt        DateTime?
+
+  slaMinutes      Int       @default(30)
+  slaDueAt        DateTime
+  slaBreached     Boolean   @default(false)
+  escalationLevel Int       @default(0)
+  escalatedAt     DateTime?
+
+  resolutionSummary  String?
+  resolutionCategory String?
+
+  citizenTrackingToken String @unique
+
+  aiSuggestedCategory String?
+  aiConfidence        Float?
+  duplicateOfId       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pandal Pandal? @relation(fields: [pandalId], references: [id])
+
+  assignments   ComplaintAssignment[]
+  evidence      ComplaintEvidence[]
+  actions       ComplaintAction[]
+  inspections   SafetyInspection[]
+  notifications Notification[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([pandalId])
+  @@index([category])
+  @@index([reportedAt])
+}
+
+model ComplaintAssignment {
+  id               String    @id @default(uuid())
+  complaintId      String
+  assignedToUserId String
+  assignedByUserId String?
+  level            Int       @default(1)
+  status           String    @default("ACTIVE")
+  note             String?
+  assignedAt       DateTime  @default(now())
+  acceptedAt       DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  complaint  Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  assignedTo User      @relation("AssignedTo", fields: [assignedToUserId], references: [id])
+  assignedBy User?     @relation("AssignedBy", fields: [assignedByUserId], references: [id])
+
+  @@index([complaintId])
+  @@index([assignedToUserId])
+  @@index([status])
+}
+
+model ComplaintEvidence {
+  id               String   @id @default(uuid())
+  complaintId      String
+  source           String   @default("CITIZEN")
+  filePath         String
+  fileName         String
+  mimeType         String   @default("image/jpeg")
+  caption          String?
+  latitude         Float?
+  longitude        Float?
+  uploadedByUserId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  complaint  Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  uploadedBy User?     @relation(fields: [uploadedByUserId], references: [id])
+
+  @@index([complaintId])
+}
+
+model ComplaintAction {
+  id          String   @id @default(uuid())
+  complaintId String
+  actorUserId String?
+  actorName   String
+  actionType  String
+  note        String?
+  createdAt   DateTime @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  actor     User?     @relation(fields: [actorUserId], references: [id])
+
+  @@index([complaintId])
+}
+
+model SlaPolicy {
+  id                String   @id @default(uuid())
+  priority          String   @unique
+  responseMinutes   Int
+  escalationMinutes Int
+  description       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ===========================================================================
+// RISK ENGINE
+// ===========================================================================
+
+model RiskScore {
+  id           String   @id @default(uuid())
+  pandalId     String
+  score        Int
+  level        String
+  factorsJson  String   @default("[]")
+  triggerEvent String   @default("MANUAL")
+  computedBy   String   @default("SYSTEM")
+  computedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  pandal Pandal @relation(fields: [pandalId], references: [id], onDelete: Cascade)
+
+  @@index([pandalId, computedAt])
+  @@index([level])
+}
+
+// ===========================================================================
+// TRAFFIC
+// ===========================================================================
+
+model TrafficPlan {
+  id              String    @id @default(uuid())
+  pandalId        String?
+  title           String
+  type            String
+  description     String?
+  ward            String?
+  latitude        Float
+  longitude       Float
+  geometryJson    String?
+  severity        String    @default("MEDIUM")
+  status          String    @default("PLANNED")
+  activeFrom      DateTime?
+  activeTo        DateTime?
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  pandal    Pandal? @relation(fields: [pandalId], references: [id])
+  createdBy User?   @relation(fields: [createdByUserId], references: [id])
+
+  incidents TrafficIncident[]
+
+  @@index([type])
+  @@index([status])
+}
+
+model TrafficIncident {
+  id               String    @id @default(uuid())
+  incidentCode     String    @unique
+  trafficPlanId    String?
+  pandalId         String?
+  type             String
+  severity         String    @default("MEDIUM")
+  description      String
+  latitude         Float
+  longitude        Float
+  status           String    @default("OPEN")
+  reportedByUserId String?
+  reportedAt       DateTime  @default(now())
+  clearedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  trafficPlan TrafficPlan? @relation(fields: [trafficPlanId], references: [id])
+  pandal      Pandal?      @relation(fields: [pandalId], references: [id])
+  reportedBy  User?        @relation(fields: [reportedByUserId], references: [id])
+
+  @@index([status])
+}
+
+// ===========================================================================
+// IMMERSION
+// ===========================================================================
+
+model ImmersionSlot {
+  id                 String   @id @default(uuid())
+  slotCode           String   @unique
+  date               DateTime
+  startTime          String
+  endTime            String
+  immersionPointName String
+  latitude           Float
+  longitude          Float
+  capacity           Int      @default(10)
+  allocated          Int      @default(0)
+  status             String   @default("OPEN")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  plans ImmersionPlan[]
+
+  @@index([date])
+}
+
+model ImmersionPlan {
+  id            String  @id @default(uuid())
+  immersionCode String  @unique
+  pandalId      String  @unique
+  slotId        String?
+
+  requestedDate DateTime
+  vehicleType   String
+  vehicleNumber String?
+  driverName    String?
+  driverPhone   String?
+  personCount   Int      @default(0)
+
+  holdingAreaName String?
+  routeJson       String?
+  routeDistanceKm Float?
+  trafficControls String?
+  escortRequired  Boolean @default(false)
+
+  status       String @default("REGISTERED")
+  policeStatus String @default("PENDING")
+
+  departedAt  DateTime?
+  arrivedAt   DateTime?
+  completedAt DateTime?
+  remarks     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pandal Pandal         @relation(fields: [pandalId], references: [id], onDelete: Cascade)
+  slot   ImmersionSlot? @relation(fields: [slotId], references: [id])
+
+  @@index([status])
+  @@index([slotId])
+}
+
+// ===========================================================================
+// EMERGENCY RESOURCES / GIS LAYERS
+// ===========================================================================
+
+model EmergencyResource {
+  id           String   @id @default(uuid())
+  code         String   @unique
+  name         String
+  type         String
+  latitude     Float
+  longitude    Float
+  ward         String?
+  contactPhone String?
+  capacity     Int?
+  status       String   @default("AVAILABLE")
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([type])
+}
+
+// ===========================================================================
+// QR IDENTITY
+// ===========================================================================
+
+model QRIdentity {
+  id            String    @id @default(uuid())
+  pandalId      String    @unique
+  token         String    @unique
+  version       Int       @default(1)
+  publicPath    String
+  qrDataUrl     String
+  status        String    @default("ACTIVE")
+  issuedAt      DateTime  @default(now())
+  revokedAt     DateTime?
+  scanCount     Int       @default(0)
+  lastScannedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  pandal Pandal @relation(fields: [pandalId], references: [id], onDelete: Cascade)
+}
+
+// ===========================================================================
+// VISITOR FEEDBACK
+// ===========================================================================
+
+/// A visitor's opinion of a pandal, left after scanning its QR code.
+/// Deliberately separate from Complaint: a complaint demands a police response
+/// and carries an SLA, whereas feedback is a rating the organiser and police
+/// read to understand how the pandal is being received.
+model Feedback {
+  id          String   @id @default(uuid())
+  pandalId    String
+  rating      Int
+  comment     String?
+  visitorName String?
+  isAnonymous Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  pandal Pandal @relation(fields: [pandalId], references: [id], onDelete: Cascade)
+
+  @@index([pandalId, createdAt])
+  @@index([rating])
+}
+
+// ===========================================================================
+// APPLICATION MESSAGING
+// ===========================================================================
+
+/// A two-way thread between the reviewing officer and the host who raised the
+/// request, so a query can be settled without rejecting the application.
+model ApplicationMessage {
+  id            String   @id @default(uuid())
+  applicationId String
+  senderUserId  String?
+  senderName    String
+  senderRole    String
+  body          String
+  readAt        DateTime?
+  createdAt     DateTime @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  sender      User?       @relation(fields: [senderUserId], references: [id])
+
+  @@index([applicationId, createdAt])
+}
+
+// ===========================================================================
+// NOTIFICATIONS & AUDIT
+// ===========================================================================
+
+model Notification {
+  id          String    @id @default(uuid())
+  userId      String?
+  targetRole  String?
+  title       String
+  body        String
+  type        String    @default("INFO")
+  channel     String    @default("IN_APP")
+  entityType  String?
+  entityId    String?
+  pandalId    String?
+  complaintId String?
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user      User?      @relation(fields: [userId], references: [id])
+  pandal    Pandal?    @relation(fields: [pandalId], references: [id])
+  complaint Complaint? @relation(fields: [complaintId], references: [id])
+
+  @@index([userId, readAt])
+  @@index([targetRole])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  action         String
+  entityType     String
+  entityId       String
+  pandalId       String?
+  complaintId    String?
+  actorUserId    String?
+  actorName      String   @default("SYSTEM")
+  actorRole      String?
+  departmentCode String?
+  summary        String
+  metaJson       String?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  actor  User?   @relation(fields: [actorUserId], references: [id])
+  pandal Pandal? @relation(fields: [pandalId], references: [id])
+
+  @@index([pandalId, createdAt])
+  @@index([action])
+  @@index([actorUserId])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
