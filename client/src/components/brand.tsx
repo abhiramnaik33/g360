@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 /** The G-PANDAL 360 mark: a stylised pandal arch over a location pin. */
@@ -29,15 +30,29 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
+/**
+ * The masthead.
+ *
+ * Clicking a masthead is how people expect to get home, so the whole mark is a
+ * link. `to` exists because "home" is not the same place for everyone: an
+ * officer inside the console means the dashboard, a citizen means the public
+ * site.
+ */
 export function Wordmark({
   className,
   subtitle,
+  to = "/",
 }: {
   className?: string;
   subtitle?: string;
+  to?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
+    <Link
+      to={to}
+      aria-label="G-PANDAL 360 home"
+      className={cn("flex items-center gap-2.5 hover:opacity-90", className)}
+    >
       <Logo className="text-brand" />
       <div className="leading-tight">
         <div className="text-sm font-bold tracking-wide text-cmd-text">
@@ -59,6 +74,6 @@ export function Wordmark({
         height={160}
         className="h-8 w-auto shrink-0 border-l border-cmd-border pl-2.5"
       />
-    </div>
+    </Link>
   );
 }

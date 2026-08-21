@@ -131,7 +131,7 @@ export function CommandNav({
     <>
       {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex items-center justify-between border-b border-cmd-border bg-cmd-surface px-3 py-2 lg:hidden">
-        <Wordmark />
+        <Wordmark to="/dashboard" />
         <button
           onClick={() => setOpen((v) => !v)}
           className="rounded p-2 text-cmd-muted hover:bg-cmd-surface-2"
@@ -149,7 +149,7 @@ export function CommandNav({
           />
           <aside className="relative flex h-full w-64 flex-col border-r border-cmd-border bg-cmd-surface">
             <div className="flex items-center justify-between border-b border-cmd-border p-3">
-              <Wordmark subtitle="Command" />
+              <Wordmark to="/dashboard" subtitle="Command" />
               <button
                 onClick={() => setOpen(false)}
                 className="rounded p-1.5 text-cmd-muted hover:bg-cmd-surface-2"
@@ -166,7 +166,7 @@ export function CommandNav({
       {/* Desktop rail */}
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-cmd-border bg-cmd-surface lg:flex">
         <div className="border-b border-cmd-border p-3">
-          <Wordmark subtitle="Command Centre" />
+          <Wordmark to="/dashboard" subtitle="Command Centre" />
         </div>
         {nav}
         {identity}

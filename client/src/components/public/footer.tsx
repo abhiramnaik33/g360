@@ -1,5 +1,15 @@
 import { Link } from "react-router-dom";
-import { Flame, LogIn, MapPin, Phone, QrCode, Search, Stethoscope, Tent } from "lucide-react";
+import {
+  Flame,
+  LogIn,
+  MapPin,
+  MessageSquareWarning,
+  Phone,
+  QrCode,
+  Search,
+  Stethoscope,
+  Tent,
+} from "lucide-react";
 import { Logo } from "@/components/brand";
 
 /**
@@ -54,7 +64,7 @@ export function PublicFooter() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         {/* ---- Identity ---- */}
         <div className="lg:col-span-1">
-          <div className="flex items-center gap-2.5">
+          <Link to="/" aria-label="G-PANDAL 360 home" className="flex items-center gap-2.5 hover:opacity-90">
             <Logo className="h-7 w-7 text-amber-500" />
             <div className="leading-tight">
               <div className="text-sm font-bold tracking-tight text-white">
@@ -64,7 +74,7 @@ export function PublicFooter() {
                 Ganeshotsava Portal
               </div>
             </div>
-          </div>
+          </Link>
 
           <p className="mt-4 text-sm leading-relaxed text-slate-400">
             One pandal, one geo-tag, one permission, one QR code. Registered,
@@ -91,6 +101,9 @@ export function PublicFooter() {
         <Column title="For citizens">
           <FooterLink to="/" icon={Search}>
             Find a pandal near you
+          </FooterLink>
+          <FooterLink to="/report" icon={MessageSquareWarning}>
+            Report an issue
           </FooterLink>
           <FooterLink to="/track" icon={MapPin}>
             Track your complaint

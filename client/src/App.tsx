@@ -10,6 +10,7 @@ import DeniedPage from "@/pages/public/denied";
 import HostPage from "@/pages/public/host";
 import PublicPandalPage from "@/pages/public/pandal";
 import ReportPage from "@/pages/public/report";
+import ReportStartPage from "@/pages/public/report-start";
 import FeedbackPage from "@/pages/public/feedback";
 import TrackLookupPage from "@/pages/public/track-lookup";
 import TrackPage from "@/pages/public/track";
@@ -65,6 +66,7 @@ export function App() {
           <Route path="/denied" element={<DeniedPage />} />
           <Route path="/host" element={<HostPage />} />
           <Route path="/pandal/:id" element={<PublicPandalPage />} />
+          <Route path="/report" element={<ReportStartPage />} />
           <Route path="/report/:pandalId" element={<ReportPage />} />
           <Route path="/feedback/:pandalId" element={<FeedbackPage />} />
           <Route path="/track" element={<TrackLookupPage />} />

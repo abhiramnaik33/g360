@@ -22,26 +22,32 @@ export function PublicShell({
     <div className="surface-public min-h-screen">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-2xl items-center gap-2.5 px-4 py-3">
-          <Logo className="h-6 w-6 text-amber-600" />
-          <div className="leading-tight">
-            <div className="text-sm font-bold tracking-wide text-slate-900">
-              G-PANDAL <span className="text-amber-600">360</span>
+          <Link
+            to="/"
+            aria-label="G-PANDAL 360 home"
+            className="flex items-center gap-2.5 hover:opacity-90"
+          >
+            <Logo className="h-6 w-6 text-amber-600" />
+            <div className="leading-tight">
+              <div className="text-sm font-bold tracking-wide text-slate-900">
+                G-PANDAL <span className="text-amber-600">360</span>
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                {title ?? "Citizen Services"}
+              </div>
             </div>
-            <div className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
-              {title ?? "Citizen Services"}
-            </div>
-          </div>
 
-          {/* Issuing authority, beside the portal wordmark. */}
-          <span className="flex shrink-0 items-center border-l border-slate-200 pl-2.5">
-            <img
-              src="/images/karnataka-state-police.png"
-              alt="Karnataka State Police"
-              width={161}
-              height={160}
-              className="h-8 w-auto"
-            />
-          </span>
+            {/* Issuing authority, beside the portal wordmark. */}
+            <span className="flex shrink-0 items-center border-l border-slate-200 pl-2.5">
+              <img
+                src="/images/karnataka-state-police.png"
+                alt="Karnataka State Police"
+                width={161}
+                height={160}
+                className="h-8 w-auto"
+              />
+            </span>
+          </Link>
 
           <a
             href="tel:112"

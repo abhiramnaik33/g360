@@ -185,7 +185,7 @@ export function OrganiserLayout() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-cmd-border bg-cmd-surface">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
-          <Wordmark subtitle="Organiser Portal" />
+          <Wordmark to="/organiser" subtitle="Organiser Portal" />
           <span className="ml-auto hidden text-xs text-cmd-dim sm:block">{user.name}</span>
           <FieldSignOut />
         </div>

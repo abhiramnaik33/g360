@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { LogIn, MapPin, Search, Star, Tent } from "lucide-react";
+import {
+  FileSearch,
+  LogIn,
+  MapPin,
+  MessageSquareWarning,
+  Search,
+  Star,
+  Tent,
+} from "lucide-react";
 import { Logo } from "@/components/brand";
 import { PublicFooter } from "@/components/public/footer";
 import { PageLoading } from "@/components/page-state";
@@ -61,26 +69,32 @@ export default function HomePage() {
       {/* ================= HEADER ================= */}
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <Logo className="h-7 w-7 text-amber-600" />
-          <div className="leading-tight">
-            <div className="text-base font-bold tracking-tight text-slate-900">
-              G-PANDAL <span className="text-amber-600">360</span>
+          <Link
+            to="/"
+            aria-label="G-PANDAL 360 home"
+            className="flex items-center gap-3 hover:opacity-90"
+          >
+            <Logo className="h-7 w-7 text-amber-600" />
+            <div className="leading-tight">
+              <div className="text-base font-bold tracking-tight text-slate-900">
+                G-PANDAL <span className="text-amber-600">360</span>
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                Ganeshotsava Portal
+              </div>
             </div>
-            <div className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
-              Ganeshotsava Portal
-            </div>
-          </div>
 
-          {/* Issuing authority, beside the portal wordmark. */}
-          <span className="flex shrink-0 items-center border-l border-slate-200 pl-3">
-            <img
-              src="/images/karnataka-state-police.png"
-              alt="Karnataka State Police"
-              width={161}
-              height={160}
-              className="h-10 w-auto"
-            />
-          </span>
+            {/* Issuing authority, beside the portal wordmark. */}
+            <span className="flex shrink-0 items-center border-l border-slate-200 pl-3">
+              <img
+                src="/images/karnataka-state-police.png"
+                alt="Karnataka State Police"
+                width={161}
+                height={160}
+                className="h-10 w-auto"
+              />
+            </span>
+          </Link>
 
           <nav className="ml-auto flex items-center gap-2">
             <Link
@@ -275,6 +289,14 @@ export default function HomePage() {
                       >
                         Directions
                       </a>
+                      <Link
+                        to={`/report/${pandal.code}`}
+                        title="Report an issue at this pandal"
+                        aria-label={`Report an issue at ${pandal.name}`}
+                        className="rounded-md border border-slate-300 px-2.5 py-2 text-slate-600 hover:border-amber-400 hover:text-amber-700"
+                      >
+                        <MessageSquareWarning className="h-4 w-4" />
+                      </Link>
                     </div>
                   </li>
                 ))}
@@ -332,12 +354,38 @@ export default function HomePage() {
           </ol>
         </section>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
-          Already have a Complaint ID?{" "}
-          <Link to="/track" className="font-semibold text-amber-700 underline">
-            Track your complaint
-          </Link>
-        </p>
+        {/* Reporting and tracking are the two things a citizen arrives to do,
+            so both need a door on the landing page. */}
+        <div className="mt-8 rounded-lg border border-slate-200 bg-white p-5 text-center">
+          <h2 className="text-sm font-bold text-slate-900">
+            Something wrong at a pandal?
+          </h2>
+          <p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-slate-600">
+            Noise, parking, an electrical or fire hazard, sanitation, or a
+            missing person. Scanning the QR at the pandal is quickest, but you
+            can report from here too. No account needed.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Link
+              to="/report"
+              className="flex items-center gap-2 rounded-md bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-900 hover:bg-amber-400"
+            >
+              <MessageSquareWarning className="h-4 w-4" />
+              Report an issue
+            </Link>
+            <Link
+              to="/track"
+              className="flex items-center gap-2 rounded-md border-2 border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <FileSearch className="h-4 w-4" />
+              Track your complaint
+            </Link>
+          </div>
+          <p className="mt-3 text-[11px] text-slate-500">
+            In an emergency call 112 first. A report here is recorded and
+            tracked, but it does not replace an emergency call.
+          </p>
+        </div>
       </main>
 
       {/* ================= FOOTER ================= */}
