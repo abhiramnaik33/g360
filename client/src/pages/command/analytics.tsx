@@ -8,6 +8,7 @@ import {
   TrendLine,
 } from "@/components/command/charts";
 import { StatTile } from "@/components/command/kpi";
+import { RiskInsightPanel } from "@/components/command/risk-insight";
 import {
   Card,
   CardBody,
@@ -39,6 +40,8 @@ export default function AnalyticsPage() {
         title="Analytics"
         subtitle="Derived live from operational records — every figure moves as the festival does"
       />
+
+      <RiskInsightPanel />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
         <StatTile label="Complaints" value={data.totals.complaints} />

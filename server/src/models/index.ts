@@ -449,9 +449,39 @@ const trafficPlanSchema = new Schema(
   opts,
 );
 
+/**
+ * A camera in the district's existing CCTV estate, section 18.
+ *
+ * The portal holds the registry and the stream URL only. Frames are never
+ * proxied through this server, so the existing video infrastructure remains
+ * the system of record and no footage is stored here.
+ */
+const cctvFeedSchema = new Schema(
+  {
+    feedCode: { type: String, required: true, unique: true, index: true },
+    name: { type: String, required: true },
+    provider: { type: String, default: "DISTRICT_CCTV" },
+    streamUrl: String,
+    snapshotUrl: String,
+    latitude: Number,
+    longitude: Number,
+    ward: { type: String, index: true },
+    pandal: ref("Pandal"),
+    status: { type: String, default: "UNKNOWN", index: true },
+    lastHeartbeatAt: Date,
+    notes: String,
+  },
+  opts,
+);
+
 const trafficIncidentSchema = new Schema(
   {
     incidentCode: { type: String, required: true, unique: true },
+    // Set when the incident arrived from the traffic system rather than an
+    // officer. externalRef makes ingest idempotent across ITMS retries.
+    source: { type: String, default: "OFFICER", index: true },
+    externalRef: { type: String, index: true, sparse: true, unique: true },
+    feedCode: String,
     trafficPlan: ref("TrafficPlan"),
     pandal: ref("Pandal"),
     type: { type: String, required: true },
@@ -646,6 +676,7 @@ export const TrafficIncident = model("TrafficIncident", trafficIncidentSchema);
 export const ImmersionSlot = model("ImmersionSlot", immersionSlotSchema);
 export const ImmersionPlan = model("ImmersionPlan", immersionPlanSchema);
 export const EmergencyResource = model("EmergencyResource", emergencyResourceSchema);
+export const CctvFeed = model("CctvFeed", cctvFeedSchema);
 export const QRIdentity = model("QRIdentity", qrIdentitySchema);
 export const Feedback = model("Feedback", feedbackSchema);
 export const Notification = model("Notification", notificationSchema);

@@ -2,13 +2,25 @@ import { Router } from "express";
 import { asyncHandler } from "../middleware/error.js";
 import { requireAuth, requireCapability } from "../middleware/auth.js";
 import { getAttentionList, getCommandKpis, getLiveComplaints } from "../services/dashboard.js";
-import { getAnalytics } from "../services/analytics.js";
+import { getAnalytics, getRiskInsight } from "../services/analytics.js";
 import { getMapPayload } from "../services/map.js";
 import { getReferenceData, listAssignableOfficers } from "../services/directory.js";
 import { getNavBadges } from "../services/badges.js";
 
 /** Read-only command-centre surfaces: dashboard, analytics, map, lookups. */
 const router = Router();
+
+/**
+ * Section 18 risk analytics. Separate from /analytics on purpose: the board
+ * must render at once, and this waits on an external model.
+ */
+router.get(
+  "/insight",
+  requireCapability("VIEW_ANALYTICS"),
+  asyncHandler(async (req, res) => {
+    res.json({ ok: true, data: await getRiskInsight(req.user!) });
+  }),
+);
 
 router.get(
   "/dashboard",

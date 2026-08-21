@@ -1,6 +1,7 @@
 import { Complaint, ImmersionPlan, Inspection, Pandal, TrafficPlan } from "../models/index.js";
 import { pandalScope } from "../middleware/auth.js";
 import type { SessionUser } from "../lib/auth.js";
+import { summariseRisk } from "./ai.js";
 import {
   COMPLAINT_CATEGORY_LABELS,
   INSPECTION_DUE_DAYS,
@@ -209,3 +210,46 @@ export async function getAnalytics(user: SessionUser) {
 }
 
 export type Analytics = Awaited<ReturnType<typeof getAnalytics>>;
+
+/**
+ * Section 18 risk analytics.
+ *
+ * Deliberately a second call rather than part of getAnalytics: the board must
+ * render at once, and this waits on an external model. The console asks for it
+ * after the numbers are already on screen, and shows nothing if it fails.
+ *
+ * Only aggregates are sent upstream. No complaint text, no citizen name, no
+ * phone number and no address leaves the district for this.
+ */
+export async function getRiskInsight(user: SessionUser) {
+  const analytics = await getAnalytics(user);
+
+  const facts = {
+    complaintsTotal: analytics.totals.complaints,
+    resolved: analytics.totals.resolved,
+    slaCompliancePercent: analytics.totals.slaCompliance,
+    averageResponseMinutes: analytics.totals.avgResponseMinutes,
+    livePandals: analytics.totals.livePandals,
+    inspectionCoveragePercent: analytics.totals.inspectionCoverage,
+    averageInspectionScore: analytics.totals.avgInspectionScore,
+    immersionCompletionPercent: analytics.totals.immersionCompletion,
+    complaintsByCategory: analytics.byCategory,
+    complaintsByWard: analytics.byWard.slice(0, 8),
+    riskDistribution: analytics.riskDistribution,
+    highestRiskPandals: analytics.topRisk
+      .slice(0, 5)
+      .map((p: { name?: string; currentRiskScore?: number; currentRiskLevel?: string }) => ({
+        name: p.name,
+        score: p.currentRiskScore,
+        level: p.currentRiskLevel,
+      })),
+    inspectionOutcomes: analytics.inspectionOutcomes,
+    busiestHours: analytics.hourly
+      .slice()
+      .sort((a: { complaints: number }, b: { complaints: number }) => b.complaints - a.complaints)
+      .slice(0, 4),
+  };
+
+  const insight = await summariseRisk(facts);
+  return { insight, generatedAt: new Date().toISOString() };
+}
