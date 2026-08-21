@@ -10,6 +10,7 @@ import {
   registerImmersion,
 } from "../services/immersion.js";
 import { getImmersionBoard, getImmersionDetail, getMyImmersion } from "../services/queues.js";
+import { issueVehiclePass, recordPassScan } from "../services/immersion-pass.js";
 import {
   immersionAdvanceSchema,
   immersionRegisterSchema,
@@ -18,6 +19,51 @@ import {
 } from "../lib/validation.js";
 
 const router = Router();
+
+/**
+ * Section 14 vehicle pass.
+ *
+ * Issuing needs the immersion capability. Scanning deliberately does not: the
+ * officer standing at a checkpoint at midnight is a beat officer, and gating
+ * the scan behind the immersion desk's permission would mean the pass could
+ * not be checked by the person actually checking it.
+ */
+router.post(
+  "/:id/pass",
+  requireCapability("MANAGE_IMMERSION"),
+  asyncHandler(async (req, res) => {
+    const plan = await issueVehiclePass(String(req.params.id), req.user!);
+    res.json({
+      ok: true,
+      data: {
+        passCode: plan.passCode,
+        passQrDataUrl: plan.passQrDataUrl,
+        passIssuedAt: plan.passIssuedAt,
+        passVersion: plan.passVersion,
+      },
+    });
+  }),
+);
+
+router.post(
+  "/pass/:passCode/scan",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const checkpoint = String(req.body?.checkpoint ?? "").trim();
+    if (!checkpoint) throw new HttpError("Name the checkpoint", 400);
+
+    const plan = await recordPassScan(
+      String(req.params.passCode),
+      {
+        checkpoint: checkpoint.slice(0, 120),
+        latitude: Number.isFinite(Number(req.body?.latitude)) ? Number(req.body.latitude) : null,
+        longitude: Number.isFinite(Number(req.body?.longitude)) ? Number(req.body.longitude) : null,
+      },
+      req.user!,
+    );
+    res.json({ ok: true, data: { scans: plan.passScans.length } });
+  }),
+);
 
 router.get(
   "/",

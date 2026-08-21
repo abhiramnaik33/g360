@@ -483,6 +483,18 @@ const immersionSlotSchema = new Schema(
   opts,
 );
 
+/** One checkpoint stop along the immersion route. */
+const passScanSchema = new Schema(
+  {
+    checkpoint: { type: String, required: true },
+    scannedAt: { type: Date, default: Date.now },
+    officer: ref("User"),
+    latitude: Number,
+    longitude: Number,
+  },
+  { _id: true },
+);
+
 const immersionPlanSchema = new Schema(
   {
     immersionCode: { type: String, required: true, unique: true, index: true },
@@ -505,6 +517,16 @@ const immersionPlanSchema = new Schema(
     arrivedAt: Date,
     completedAt: Date,
     remarks: String,
+
+    // Section 14 vehicle pass. Like the pandal QR, the printed copy carries
+    // only the code and a token; slot, route and status are read live, so a
+    // cancelled immersion is visible at the checkpoint immediately.
+    passCode: { type: String, index: true, sparse: true, unique: true },
+    passToken: { type: String, select: false },
+    passQrDataUrl: String,
+    passIssuedAt: Date,
+    passVersion: { type: Number, default: 0 },
+    passScans: [passScanSchema],
   },
   opts,
 );

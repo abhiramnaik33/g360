@@ -540,6 +540,8 @@ export const RESOURCE_TYPES = {
   CONTROL_ROOM: "CONTROL_ROOM",
   PARKING: "PARKING",
   MEDICAL_CAMP: "MEDICAL_CAMP",
+  TOILET: "TOILET",
+  DRINKING_WATER: "DRINKING_WATER",
 } as const;
 
 export type ResourceType = (typeof RESOURCE_TYPES)[keyof typeof RESOURCE_TYPES];
@@ -553,6 +555,8 @@ export const RESOURCE_TYPE_LABELS: Record<ResourceType, string> = {
   CONTROL_ROOM: "Control Room",
   PARKING: "Parking",
   MEDICAL_CAMP: "Medical Camp",
+  TOILET: "Public Toilet",
+  DRINKING_WATER: "Drinking Water",
 };
 
 // ---------------------------------------------------------------------------

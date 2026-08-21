@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import {
   Flame,
+  LifeBuoy,
   LogIn,
   MapPin,
   MessageSquareWarning,
@@ -101,6 +102,9 @@ export function PublicFooter() {
         <Column title="For citizens">
           <FooterLink to="/" icon={Search}>
             Find a pandal near you
+          </FooterLink>
+          <FooterLink to="/help" icon={LifeBuoy}>
+            Find help nearby
           </FooterLink>
           <FooterLink to="/report" icon={MessageSquareWarning}>
             Report an issue

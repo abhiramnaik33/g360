@@ -499,6 +499,8 @@ export const RESOURCE_TYPES = {
   CONTROL_ROOM: "CONTROL_ROOM",
   PARKING: "PARKING",
   MEDICAL_CAMP: "MEDICAL_CAMP",
+  TOILET: "TOILET",
+  DRINKING_WATER: "DRINKING_WATER",
 } as const;
 
 export type ResourceType = (typeof RESOURCE_TYPES)[keyof typeof RESOURCE_TYPES];
@@ -512,6 +514,8 @@ export const RESOURCE_TYPE_LABELS: Record<ResourceType, string> = {
   CONTROL_ROOM: "Control Room",
   PARKING: "Parking",
   MEDICAL_CAMP: "Medical Camp",
+  TOILET: "Public Toilet",
+  DRINKING_WATER: "Drinking Water",
 };
 
 export const QR_STATUS = {
@@ -560,6 +564,8 @@ export const AUDIT_ACTIONS = {
   LOCATION_MISMATCH_FLAGGED: "LOCATION_MISMATCH_FLAGGED",
   RISK_RECOMPUTED: "RISK_RECOMPUTED",
   IMMERSION_REGISTERED: "IMMERSION_REGISTERED",
+  IMMERSION_PASS_ISSUED: "IMMERSION_PASS_ISSUED",
+  IMMERSION_PASS_SCANNED: "IMMERSION_PASS_SCANNED",
   IMMERSION_SLOT_ALLOCATED: "IMMERSION_SLOT_ALLOCATED",
   IMMERSION_ROUTE_ASSIGNED: "IMMERSION_ROUTE_ASSIGNED",
   IMMERSION_VERIFIED: "IMMERSION_VERIFIED",
@@ -605,6 +611,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   LOCATION_MISMATCH_FLAGGED: "Location mismatch flagged",
   RISK_RECOMPUTED: "Risk score updated",
   IMMERSION_REGISTERED: "Immersion registered",
+  IMMERSION_PASS_ISSUED: "Vehicle pass issued",
+  IMMERSION_PASS_SCANNED: "Vehicle pass scanned at checkpoint",
   IMMERSION_SLOT_ALLOCATED: "Immersion slot allocated",
   IMMERSION_ROUTE_ASSIGNED: "Immersion route assigned",
   IMMERSION_VERIFIED: "Immersion verified",

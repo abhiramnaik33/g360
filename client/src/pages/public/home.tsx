@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   FileSearch,
+  LifeBuoy,
   LogIn,
   MapPin,
   MessageSquareWarning,
@@ -379,6 +380,13 @@ export default function HomePage() {
             >
               <FileSearch className="h-4 w-4" />
               Track your complaint
+            </Link>
+            <Link
+              to="/help"
+              className="flex items-center gap-2 rounded-md border-2 border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <LifeBuoy className="h-4 w-4" />
+              Find help nearby
             </Link>
           </div>
           <p className="mt-3 text-[11px] text-slate-500">

@@ -12,6 +12,8 @@ import { registerHost, listCitiesWithPandals, listPandalsForVisitors } from "../
 import { createComplaint, getComplaintForCitizen } from "../services/complaints.js";
 import { getFeedbackSummary, submitFeedback } from "../services/feedback.js";
 import { getPublicPandal } from "../services/public-pandal.js";
+import { findHelpNearby } from "../services/help.js";
+import { verifyVehiclePass } from "../services/immersion-pass.js";
 import { registerScan } from "../services/qr.js";
 import { saveDataUrl } from "../services/uploads.js";
 import type { ComplaintCategory } from "../lib/constants.js";
@@ -86,6 +88,48 @@ router.post(
         slaMinutes: complaint.slaMinutes,
         priority: complaint.priority,
       },
+    });
+  }),
+);
+
+// ---- Find help ------------------------------------------------------------
+
+/**
+ * Section 13. Public by design: someone looking for the nearest toilet or
+ * police picket in a crowd should not meet a login. Coordinates are read from
+ * the query and never stored.
+ */
+router.get(
+  "/help",
+  limiter(60, 300, "Too many lookups from this connection. Try again shortly."),
+  asyncHandler(async (req, res) => {
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    res.json({
+      ok: true,
+      data: await findHelpNearby({
+        latitude: Number.isFinite(lat) ? lat : null,
+        longitude: Number.isFinite(lng) ? lng : null,
+      }),
+    });
+  }),
+);
+
+// ---- Immersion vehicle pass ----------------------------------------------
+
+/**
+ * Section 14. Scanned at a checkpoint, so it must open without a login: the
+ * constable waving down a lorry cannot be made to sign in first. The token in
+ * the QR is what authorises the read, and a guessed pass code returns nothing.
+ */
+router.get(
+  "/immersion-pass/:passCode",
+  limiter(60, 300, "Too many scans from this connection. Try again shortly."),
+  asyncHandler(async (req, res) => {
+    const token = String(req.query.k ?? "");
+    res.json({
+      ok: true,
+      data: await verifyVehiclePass(String(req.params.passCode), token),
     });
   }),
 );

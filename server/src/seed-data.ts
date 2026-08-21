@@ -20,6 +20,12 @@ export const POLICE_STATIONS = [
 ];
 
 export const EMERGENCY_RESOURCES = [
+  { code: "RES-WC-01", name: "Gandhi Bazaar Public Toilet", type: "TOILET", latitude: 13.9295, longitude: 75.5688, ward: "Gandhi Bazaar", contactPhone: null },
+  { code: "RES-WC-02", name: "Nehru Road Sulabh Complex", type: "TOILET", latitude: 13.9271, longitude: 75.5719, ward: "Nehru Road", contactPhone: null },
+  { code: "RES-WC-03", name: "Durgigudi Ghat Toilet Block", type: "TOILET", latitude: 13.9259, longitude: 75.5651, ward: "Durgigudi", contactPhone: null },
+  { code: "RES-WC-04", name: "Vidyanagar Bus Stand Toilet", type: "TOILET", latitude: 13.9418, longitude: 75.5744, ward: "Vidyanagar", contactPhone: null },
+  { code: "RES-DW-01", name: "Gandhi Bazaar Water Point", type: "DRINKING_WATER", latitude: 13.9299, longitude: 75.5693, ward: "Gandhi Bazaar", contactPhone: null },
+  { code: "RES-DW-02", name: "Tunga Ghat Water Point", type: "DRINKING_WATER", latitude: 13.9364, longitude: 75.5619, ward: "Vidyanagar", contactPhone: null },
   { code: "RES-PS-01", name: "Doddapet Police Station", type: "POLICE_STATION", latitude: 13.9302, longitude: 75.5701, ward: "Gandhi Bazaar", contactPhone: "100" },
   { code: "RES-PS-02", name: "Kote Police Station", type: "POLICE_STATION", latitude: 13.9256, longitude: 75.5644, ward: "Durgigudi", contactPhone: "100" },
   { code: "RES-PS-03", name: "Tunga Nagar Police Station", type: "POLICE_STATION", latitude: 13.9412, longitude: 75.5738, ward: "Vidyanagar", contactPhone: "100" },

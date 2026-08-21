@@ -11,6 +11,8 @@ import HostPage from "@/pages/public/host";
 import PublicPandalPage from "@/pages/public/pandal";
 import ReportPage from "@/pages/public/report";
 import ReportStartPage from "@/pages/public/report-start";
+import HelpPage from "@/pages/public/help";
+import ImmersionPassPage from "@/pages/public/immersion-pass";
 import FeedbackPage from "@/pages/public/feedback";
 import TrackLookupPage from "@/pages/public/track-lookup";
 import TrackPage from "@/pages/public/track";
@@ -66,6 +68,8 @@ export function App() {
           <Route path="/denied" element={<DeniedPage />} />
           <Route path="/host" element={<HostPage />} />
           <Route path="/pandal/:id" element={<PublicPandalPage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/immersion/pass/:passCode" element={<ImmersionPassPage />} />
           <Route path="/report" element={<ReportStartPage />} />
           <Route path="/report/:pandalId" element={<ReportPage />} />
           <Route path="/feedback/:pandalId" element={<FeedbackPage />} />
