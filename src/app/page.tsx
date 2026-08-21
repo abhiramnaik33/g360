@@ -74,7 +74,7 @@ export default async function HomePage(props: PageProps<"/">) {
         {/* Gradient keeps the headline legible over the photograph. */}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/85 to-slate-900/30" />
 
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-20">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_26rem]">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400">
               Ganesha Chaturthi
@@ -105,6 +105,20 @@ export default async function HomePage(props: PageProps<"/">) {
                 Host a pandal
               </Link>
             </div>
+          </div>
+
+          {/* Festival portrait. Its own white backdrop reads as deliberate on
+              a light card, rather than washing out over the dark hero photo. */}
+          <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-amber-300/50 bg-white shadow-2xl shadow-black/50">
+            <Image
+              src="/images/ganesha-blessing.png"
+              alt="Lord Ganesha seated on a lotus, with oil lamps, modaks and marigolds arranged for the puja"
+              width={1074}
+              height={680}
+              priority
+              sizes="(min-width: 1024px) 26rem, 100vw"
+              className="h-auto w-full"
+            />
           </div>
         </div>
       </section>
