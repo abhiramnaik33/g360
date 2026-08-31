@@ -42,6 +42,7 @@ import type {
   RiskFactor,
   RiskScore,
 } from "@/lib/types";
+import { QrActions } from "@/components/qr-actions";
 
 type Pandal360 = {
   pandal: Pandal & {
@@ -571,6 +572,11 @@ export default function Pandal360Page() {
                       <ExternalLink className="h-3.5 w-3.5" />
                       Open citizen page
                     </Link>
+                    <QrActions
+                      qrDataUrl={pandal.qrIdentity.qrDataUrl}
+                      pandalCode={pandal.pandalCode}
+                      pandalName={pandal.name}
+                    />
                   </div>
                 </div>
               ) : (

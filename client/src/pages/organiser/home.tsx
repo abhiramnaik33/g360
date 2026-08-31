@@ -17,6 +17,7 @@ import {
   DEPARTMENT_ORDER,
   type ComplaintCategory,
 } from "@/lib/constants";
+import { QrActions } from "@/components/qr-actions";
 import { formatDate, relativeTime } from "@/lib/utils";
 import type {
   Application,
@@ -198,6 +199,12 @@ export default function OrganiserHomePage() {
                         >
                           Preview page
                         </a>
+                        <QrActions
+                          compact
+                          qrDataUrl={pandal.qrIdentity.qrDataUrl}
+                          pandalCode={pandal.pandalCode}
+                          pandalName={pandal.name}
+                        />
                       </div>
                     ) : null}
                   </div>
